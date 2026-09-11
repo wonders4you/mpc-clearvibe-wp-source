@@ -1,0 +1,138 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n""Report-Msgid-Bugs-To: https://wonders4you.com/\n"
+"POT-Creation-Date: 2026-09-11 17:35+0000\n"
+"PO-Revision-Date: 2026-09-11 17:35+0000\n"
+"Last-Translator: Tomasz Urban\n"
+"Language-Team: Polish\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: MPC-ClearVibe-WP i18n\n"
+
+#. Plugin Name of the plugin
+#: mpc-clearvibe-wp-cli.php
+msgid "MPC-ClearVibe-WP CLI"
+msgstr "MPC-ClearVibe-WP CLI"
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: mpc-clearvibe-wp-cli.php
+msgid "https://wonders4you.com/"
+msgstr "https://wonders4you.com/"
+
+#. Description of the plugin
+#: mpc-clearvibe-wp-cli.php
+msgid "Adds a whitelisted CLI execution ability to MPC-ClearVibe-WP. Disabled by default."
+msgstr "Dodaje zdolność wykonywania poleceń CLI z listy dozwolonych do MPC-ClearVibe-WP. Domyślnie wyłączone."
+
+#. Author of the plugin
+#: mpc-clearvibe-wp-cli.php
+msgid "Tomasz Urban"
+msgstr "Tomasz Urban"
+
+#: includes/class-mpc-clearvibe-wp-cli.php:43
+msgid "System CLI"
+msgstr "System CLI"
+
+#: includes/class-mpc-clearvibe-wp-cli.php:44
+msgid "Whitelisted command-line execution. Disabled by default for safety."
+msgstr "Wykonywanie poleceń CLI z listy dozwolonych. Domyślnie wyłączone dla bezpieczeństwa."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:78
+msgid "Allows the MCP client to run whitelisted shell commands. This is equivalent to giving the client limited server shell access. Enable only if you accept the security risk."
+msgstr "Zezwala klientowi MCP na uruchamianie poleceń shell z listy dozwolonych. Jest to równoważne z udzieleniem klientowi ograniczonego dostępu do shell serwera. Włącz tylko, jeśli akceptujesz ryzyko bezpieczeństwa."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:222
+msgid "List CLI Commands"
+msgstr "Lista poleceń CLI"
+
+#: includes/class-mpc-clearvibe-wp-cli.php:223
+msgid "Lists whitelisted commands that can be executed."
+msgstr "Lista poleceń z listy dozwolonych, które mogą być wykonane."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:262
+msgid "Run CLI Command"
+msgstr "Uruchom polecenie CLI"
+
+#: includes/class-mpc-clearvibe-wp-cli.php:263
+msgid "Executes a whitelisted command. Output is capped and shell metacharacters are rejected."
+msgstr "Wykonuje polecenie z listy dozwolonych. Wyjście jest ograniczone, a metaznaki shell są odrzucane."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:270
+msgid "Command slug from list-commands."
+msgstr "Slug polecenia z list-commands."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:275
+msgid "Arguments for the command. Only allowed tokens or simple values."
+msgstr "Argumenty polecenia. Tylko dozwolone tokeny lub proste wartości."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:287
+msgid "Maximum seconds to wait for the command."
+msgstr "Maksymalna liczba sekund oczekiwania na polecenie."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:350
+msgid "Command slug is required."
+msgstr "Slug polecenia jest wymagany."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:355
+msgid "This command is not in the allowlist."
+msgstr "To polecenie nie jest na liście dozwolonych."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:365
+msgid "Invalid command definition."
+msgstr "Nieprawidłowa definicja polecenia."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:407
+#: includes/class-mpc-clearvibe-wp-cli.php:447
+msgid "Too many arguments provided."
+msgstr "Zbyt wiele argumentów podano."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:415
+msgid "Missing command argument."
+msgstr "Brak argumentu polecenia."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:429
+msgid "Wildcard arguments starting with \"-\" are not allowed for this command."
+msgstr "Argumenty wieloznaczne zaczynające się od \"-\" nie są dozwolone dla tego polecenia."
+
+#. translators: 1: allowed token, 2: provided value.
+#: includes/class-mpc-clearvibe-wp-cli.php:436
+#, php-format
+msgid "Argument %1$s is not allowed. Provided: %2$s."
+msgstr "Argument %1$s nie jest dozwolony. Podano: %2$s."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:465
+msgid "Command arguments must be scalar strings or numbers."
+msgstr "Argumenty polecenia muszą być skalarnymi stringami lub liczbami."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:471
+msgid "Empty command argument is not allowed."
+msgstr "Pusty argument polecenia nie jest dozwolony."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:476
+msgid "Command argument contains forbidden characters."
+msgstr "Argument polecenia zawiera niedozwolone znaki."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:493
+msgid "proc_open is not available on this server."
+msgstr "proc_open nie jest dostępne na tym serwerze."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:517
+msgid "Failed to start command."
+msgstr "Nie udało się uruchomić polecenia."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:609
+msgid "Command was killed due to timeout or output limit."
+msgstr "Polecenie zostało zabite z powodu limitu czasu lub wyjścia."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:610
+msgid "Command finished."
+msgstr "Polecenie zakończone."
+
+#: includes/class-mpc-clearvibe-wp-cli.php:623
+msgid "Executable not allowed."
+msgstr "Plik wykonywalny niedozwolony."
+

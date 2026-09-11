@@ -1,0 +1,139 @@
+# Copyright (C) 2026 Tomasz Urban
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: MPC-ClearVibe-WP CLI 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mpc-clearvibe-wp-cli\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-09-11T14:57:41+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: mpc-clearvibe-wp-cli\n"
+
+#. Plugin Name of the plugin
+#: mpc-clearvibe-wp-cli.php
+msgid "MPC-ClearVibe-WP CLI"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: mpc-clearvibe-wp-cli.php
+msgid "https://wonders4you.com/"
+msgstr ""
+
+#. Description of the plugin
+#: mpc-clearvibe-wp-cli.php
+msgid "Adds a whitelisted CLI execution ability to MPC-ClearVibe-WP. Disabled by default."
+msgstr ""
+
+#. Author of the plugin
+#: mpc-clearvibe-wp-cli.php
+msgid "Tomasz Urban"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:43
+msgid "System CLI"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:44
+msgid "Whitelisted command-line execution. Disabled by default for safety."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:78
+msgid "Allows the MCP client to run whitelisted shell commands. This is equivalent to giving the client limited server shell access. Enable only if you accept the security risk."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:222
+msgid "List CLI Commands"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:223
+msgid "Lists whitelisted commands that can be executed."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:262
+msgid "Run CLI Command"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:263
+msgid "Executes a whitelisted command. Output is capped and shell metacharacters are rejected."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:270
+msgid "Command slug from list-commands."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:275
+msgid "Arguments for the command. Only allowed tokens or simple values."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:287
+msgid "Maximum seconds to wait for the command."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:350
+msgid "Command slug is required."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:355
+msgid "This command is not in the allowlist."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:365
+msgid "Invalid command definition."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:407
+#: includes/class-mpc-clearvibe-wp-cli.php:447
+msgid "Too many arguments provided."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:415
+msgid "Missing command argument."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:429
+msgid "Wildcard arguments starting with \"-\" are not allowed for this command."
+msgstr ""
+
+#. translators: 1: allowed token, 2: provided value.
+#: includes/class-mpc-clearvibe-wp-cli.php:436
+#, php-format
+msgid "Argument %1$s is not allowed. Provided: %2$s."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:465
+msgid "Command arguments must be scalar strings or numbers."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:471
+msgid "Empty command argument is not allowed."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:476
+msgid "Command argument contains forbidden characters."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:493
+msgid "proc_open is not available on this server."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:517
+msgid "Failed to start command."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:609
+msgid "Command was killed due to timeout or output limit."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:610
+msgid "Command finished."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-cli.php:623
+msgid "Executable not allowed."
+msgstr ""

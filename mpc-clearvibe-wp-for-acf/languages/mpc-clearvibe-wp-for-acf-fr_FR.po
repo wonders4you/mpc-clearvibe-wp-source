@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n""Report-Msgid-Bugs-To: https://wonders4you.com/\n"
+"POT-Creation-Date: 2026-09-11 17:35+0000\n"
+"PO-Revision-Date: 2026-09-11 17:35+0000\n"
+"Last-Translator: Tomasz Urban\n"
+"Language-Team: French\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: MPC-ClearVibe-WP i18n\n"
+
+#. Plugin Name of the plugin
+#: mpc-clearvibe-wp-for-acf.php
+msgid "MPC-ClearVibe-WP For-ACF"
+msgstr "MPC-ClearVibe-WP For-ACF"
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: mpc-clearvibe-wp-for-acf.php
+msgid "https://wonders4you.com/"
+msgstr "https://wonders4you.com/"
+
+#. Description of the plugin
+#: mpc-clearvibe-wp-for-acf.php
+msgid "Exposes Advanced Custom Fields functionality (field groups, fields, options pages, field values) as MCP abilities for MPC-ClearVibe-WP."
+msgstr "Expose les fonctionnalités d'Advanced Custom Fields (groupes de champs, champs, pages d'options, valeurs de champs) en tant que capacités MCP pour MPC-ClearVibe-WP."
+
+#. Author of the plugin
+#: mpc-clearvibe-wp-for-acf.php
+msgid "Tomasz Urban"
+msgstr "Tomasz Urban"
+
+#: includes/class-mpc-clearvibe-wp-for-acf.php:36
+msgid "ACF"
+msgstr "ACF"
+
+#: includes/class-mpc-clearvibe-wp-for-acf.php:37
+msgid "Advanced Custom Fields: field groups, export/import, version info."
+msgstr "Advanced Custom Fields : groupes de champs, export/import, info de version."
+
+#: includes/class-mpc-clearvibe-wp-for-acf.php:40
+msgid "ACF Fields"
+msgstr "Champs ACF"
+
+#: includes/class-mpc-clearvibe-wp-for-acf.php:41
+msgid "ACF field groups and individual fields CRUD."
+msgstr "CRUD des groupes de champs ACF et champs individuels."
+
+#: includes/class-mpc-clearvibe-wp-for-acf.php:44
+msgid "ACF Values"
+msgstr "Valeurs ACF"
+
+#: includes/class-mpc-clearvibe-wp-for-acf.php:45
+msgid "Get, update, and delete ACF field values for posts, users, and terms."
+msgstr "Obtenir, mettre à jour et supprimer les valeurs de champs ACF pour les articles, utilisateurs et termes."
+
+#: includes/class-mpc-clearvibe-wp-for-acf.php:48
+msgid "ACF Options Pages"
+msgstr "Pages d'options ACF"
+
+#: includes/class-mpc-clearvibe-wp-for-acf.php:49
+msgid "ACF options pages: list, get, create, and manage values."
+msgstr "Pages d'options ACF : lister, obtenir, créer et gérer les valeurs."
+

@@ -1,0 +1,171 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n""Report-Msgid-Bugs-To: https://wonders4you.com/\n"
+"POT-Creation-Date: 2026-09-11 17:35+0000\n"
+"PO-Revision-Date: 2026-09-11 17:35+0000\n"
+"Last-Translator: Tomasz Urban\n"
+"Language-Team: Polish\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: MPC-ClearVibe-WP i18n\n"
+
+#. Plugin Name of the plugin
+#: mpc-clearvibe-wp-for-generatepress.php
+msgid "MPC-ClearVibe-WP For-GeneratePress"
+msgstr "MPC-ClearVibe-WP For-GeneratePress"
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: mpc-clearvibe-wp-for-generatepress.php
+msgid "https://wonders4you.com/"
+msgstr "https://wonders4you.com/"
+
+#. Description of the plugin
+#: mpc-clearvibe-wp-for-generatepress.php
+msgid "Exposes GeneratePress theme and GP Premium functionality (settings, colors, typography, spacing, elements, page headers, menu plus, blog, copyright, import/export) as MCP abilities for MPC-ClearVibe-WP."
+msgstr "Udostępnia funkcje motywu GeneratePress i GP Premium (ustawienia, kolory, typografia, odstępy, elementy, nagłówki stron, menu plus, blog, copyright, import/eksport) jako zdolności MCP dla MPC-ClearVibe-WP."
+
+#. Author of the plugin
+#: mpc-clearvibe-wp-for-generatepress.php
+msgid "Tomasz Urban"
+msgstr "Tomasz Urban"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:107
+msgid "GeneratePress"
+msgstr "GeneratePress"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:108
+msgid "General GeneratePress theme settings, copyright, import/export, modules."
+msgstr "Ogólne ustawienia motywu GeneratePress, copyright, import/eksport, moduły."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:111
+msgid "GP Colors"
+msgstr "Kolory GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:112
+msgid "GeneratePress color palette settings."
+msgstr "Ustawienia palety kolorów GeneratePress."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:115
+msgid "GP Typography"
+msgstr "Typografia GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:116
+msgid "GeneratePress typography settings."
+msgstr "Ustawienia typografii GeneratePress."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:119
+msgid "GP Spacing"
+msgstr "Odstępy GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:120
+msgid "GeneratePress spacing settings."
+msgstr "Ustawienia odstępów GeneratePress."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:123
+msgid "GP Blog"
+msgstr "Blog GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:124
+msgid "GeneratePress Blog module settings."
+msgstr "Ustawienia modułu Blog GeneratePress."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:127
+msgid "GP Menu Plus"
+msgstr "Menu Plus GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:128
+msgid "GeneratePress Menu Plus and Secondary Navigation settings."
+msgstr "Ustawienia Menu Plus i Secondary Navigation GeneratePress."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:131
+msgid "GP Elements"
+msgstr "Elementy GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:132
+msgid "GeneratePress Elements (Hook, Layout, Header, Block) CRUD."
+msgstr "CRUD elementów GeneratePress (Hook, Layout, Header, Block)."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:135
+msgid "GP Page Header"
+msgstr "Nagłówek strony GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:136
+msgid "GeneratePress Page Header settings per post/page."
+msgstr "Ustawienia nagłówka strony GeneratePress per wpis/strona."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:139
+msgid "GP Disable Elements"
+msgstr "Wyłącz elementy GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:140
+msgid "Disable GeneratePress elements per post/page."
+msgstr "Wyłącz elementy GeneratePress per wpis/strona."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:143
+msgid "GP Hooks Reference"
+msgstr "Referencja hooków GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:144
+msgid "Reference lists of available GP action hooks and filters."
+msgstr "Listy referencyjne dostępnych hooków akcji i filtrów GP."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:147
+msgid "GP Sites"
+msgstr "Witryny GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:148
+msgid "GeneratePress Site Library."
+msgstr "Biblioteka witryn GeneratePress."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:151
+msgid "GP WooCommerce"
+msgstr "WooCommerce GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:152
+msgid "GeneratePress WooCommerce integration settings and colors."
+msgstr "Ustawienia integracji WooCommerce GeneratePress i kolory."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:155
+msgid "GP Utility"
+msgstr "Narzędzia GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:156
+msgid "Utility: get/update any GP option, regenerate CSS, list option keys."
+msgstr "Narzędzia: pobierz/zaktualizuj dowolną opcję GP, regeneruj CSS, lista kluczy opcji."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:159
+msgid "GP GenerateBlocks"
+msgstr "GenerateBlocks GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:160
+msgid "GenerateBlocks global styles, options, pattern libraries, and cache."
+msgstr "Globalne style GenerateBlocks, opcje, biblioteki wzorców i pamięć."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:163
+msgid "GP Custom CSS"
+msgstr "Własny CSS GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:164
+msgid "GeneratePress custom CSS: read, update, patch, clear."
+msgstr "Własny CSS GeneratePress: odczyt, aktualizacja, łatka, czyszczenie."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:167
+msgid "GP Audit"
+msgstr "Audyt GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:168
+msgid "GeneratePress diagnostic audits: duplicate headlines, layout meta, featured image sizes."
+msgstr "Audyty diagnostyczne GeneratePress: zduplikowane nagłówki, meta układu, rozmiary obrazków wyróżniających."
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:171
+msgid "GP Theme Mods"
+msgstr "Mody motywu GP"
+
+#: includes/class-mpc-clearvibe-wp-for-generatepress.php:172
+msgid "GeneratePress theme mods, setting keys, control surface, module settings."
+msgstr "Mody motywu GeneratePress, klucze ustawień, powierzchnia kontroli, ustawienia modułów."
+

@@ -1,0 +1,83 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n""Report-Msgid-Bugs-To: https://wonders4you.com/\n"
+"POT-Creation-Date: 2026-09-11 17:35+0000\n"
+"PO-Revision-Date: 2026-09-11 17:35+0000\n"
+"Last-Translator: Tomasz Urban\n"
+"Language-Team: Spanish\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: MPC-ClearVibe-WP i18n\n"
+
+#. Plugin Name of the plugin
+#: mpc-clearvibe-wp-for-elementor.php
+msgid "MPC-ClearVibe-WP For-Elementor"
+msgstr "MPC-ClearVibe-WP For-Elementor"
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: mpc-clearvibe-wp-for-elementor.php
+msgid "https://wonders4you.com/"
+msgstr "https://wonders4you.com/"
+
+#. Description of the plugin
+#: mpc-clearvibe-wp-for-elementor.php
+msgid "Exposes Elementor page builder functionality (templates, kits, popups, global colors, typography, widgets, CSS, maintenance) as MCP abilities for MPC-ClearVibe-WP."
+msgstr "Expone la funcionalidad del constructor de páginas Elementor (plantillas, kits, popups, colores globales, tipografía, widgets, CSS, mantenimiento) como capacidades MCP para MPC-ClearVibe-WP."
+
+#. Author of the plugin
+#: mpc-clearvibe-wp-for-elementor.php
+msgid "Tomasz Urban"
+msgstr "Tomasz Urban"
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:38
+msgid "Elementor"
+msgstr "Elementor"
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:39
+msgid "Elementor general: version, settings, templates CRUD."
+msgstr "Elementor general: versión, ajustes, CRUD de plantillas."
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:42
+msgid "Elementor Kit"
+msgstr "Kit de Elementor"
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:43
+msgid "Elementor Kit: global colors, typography, settings."
+msgstr "Kit de Elementor: colores globales, tipografía, ajustes."
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:46
+msgid "Elementor Popups"
+msgstr "Popups de Elementor"
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:47
+msgid "Elementor popups: list, create, update, triggers, display rules."
+msgstr "Popups de Elementor: listar, crear, actualizar, disparadores, reglas de visualización."
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:50
+msgid "Elementor Widgets"
+msgstr "Widgets de Elementor"
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:51
+msgid "Elementor widget types, controls, defaults."
+msgstr "Tipos de widgets de Elementor, controles, valores predeterminados."
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:54
+msgid "Elementor CSS"
+msgstr "CSS de Elementor"
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:55
+msgid "Elementor CSS cache: regenerate, clear, inspect."
+msgstr "Caché CSS de Elementor: regenerar, limpiar, inspeccionar."
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:58
+msgid "Elementor Maintenance"
+msgstr "Mantenimiento de Elementor"
+
+#: includes/class-mpc-clearvibe-wp-for-elementor.php:59
+msgid "Elementor maintenance mode, system info, replace URLs, roles."
+msgstr "Modo de mantenimiento de Elementor, información del sistema, reemplazar URLs, roles."
+

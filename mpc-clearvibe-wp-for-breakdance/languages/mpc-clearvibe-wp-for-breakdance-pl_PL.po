@@ -1,0 +1,99 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n""Report-Msgid-Bugs-To: https://wonders4you.com/\n"
+"POT-Creation-Date: 2026-09-11 17:35+0000\n"
+"PO-Revision-Date: 2026-09-11 17:35+0000\n"
+"Last-Translator: Tomasz Urban\n"
+"Language-Team: Polish\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: MPC-ClearVibe-WP i18n\n"
+
+#. Plugin Name of the plugin
+#: mpc-clearvibe-wp-for-breakdance.php
+msgid "MPC-ClearVibe-WP For-Breakdance"
+msgstr "MPC-ClearVibe-WP For-Breakdance"
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: mpc-clearvibe-wp-for-breakdance.php
+msgid "https://wonders4you.com/"
+msgstr "https://wonders4you.com/"
+
+#. Description of the plugin
+#: mpc-clearvibe-wp-for-breakdance.php
+msgid "Exposes Breakdance page builder functionality (builder content/tree, templates, global settings, classes, presets, variables, forms, CSS cache) as MCP abilities for MPC-ClearVibe-WP."
+msgstr "Udostępnia funkcje kreatora stron Breakdance (treść/drzewo kreatora, szablony, ustawienia globalne, klasy, presety, zmienne, formularze, pamięć CSS) jako zdolności MCP dla MPC-ClearVibe-WP."
+
+#. Author of the plugin
+#: mpc-clearvibe-wp-for-breakdance.php
+msgid "Tomasz Urban"
+msgstr "Tomasz Urban"
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:40
+msgid "Breakdance"
+msgstr "Breakdance"
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:41
+msgid "Breakdance general: version, info, global settings."
+msgstr "Breakdance ogólne: wersja, informacje, ustawienia globalne."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:44
+msgid "Breakdance Templates"
+msgstr "Szablony Breakdance"
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:45
+msgid "Breakdance templates: list, create, update, delete, conditions."
+msgstr "Szablony Breakdance: lista, utwórz, zaktualizuj, usuń, warunki."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:48
+msgid "Breakdance Content"
+msgstr "Treść Breakdance"
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:49
+msgid "Breakdance builder content: tree, nodes, render, cache."
+msgstr "Treść kreatora Breakdance: drzewo, węzły, render, pamięć."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:52
+msgid "Breakdance Global Design"
+msgstr "Globalny design Breakdance"
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:53
+msgid "Breakdance global settings, classes, presets, variables, custom CSS."
+msgstr "Globalne ustawienia Breakdance, klasy, presety, zmienne, własny CSS."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:56
+msgid "Breakdance Forms"
+msgstr "Formularze Breakdance"
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:57
+msgid "Breakdance form submissions (read, export, delete). Contains personal data."
+msgstr "Wysyłki formularzy Breakdance (odczyt, eksport, usuwanie). Zawiera dane osobowe."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:60
+msgid "Breakdance Maintenance"
+msgstr "Konserwacja Breakdance"
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:61
+msgid "Breakdance CSS cache, settings export/import."
+msgstr "Pamięć CSS Breakdance, eksport/import ustawień."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:97
+msgid "An MCP client will be able to read and modify Breakdance global settings. Enable only if you trust the client."
+msgstr "Klient MCP będzie mógł odczytywać i modyfikować globalne ustawienia Breakdance. Włącz tylko, jeśli ufasz klientowi."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:98
+msgid "An MCP client will be able to read and replace the builder element tree on posts. Incorrect tree JSON can break the page layout."
+msgstr "Klient MCP będzie mógł odczytywać i zastępować drzewo elementów kreatora we wpisach. Nieprawidłowy JSON drzewa może zepsuć układ strony."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:99
+msgid "An MCP client will be able to modify global classes, presets, variables, and custom CSS. Changes affect the entire site."
+msgstr "Klient MCP będzie mógł modyfikować globalne klasy, presety, zmienne i własny CSS. Zmiany wpływają na całą witrynę."
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:100
+msgid "Form submissions contain personal data (names, emails, IP addresses). Enable only if you accept the privacy risk (GDPR)."
+msgstr "Wysyłki formularzy zawierają dane osobowe (nazwy, emaile, adresy IP). Włącz tylko, jeśli akceptujesz ryzyko prywatności (GDPR)."
+

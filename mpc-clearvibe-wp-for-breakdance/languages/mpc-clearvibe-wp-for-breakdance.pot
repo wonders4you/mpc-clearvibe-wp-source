@@ -1,0 +1,100 @@
+# Copyright (C) 2026 Tomasz Urban
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: MPC-ClearVibe-WP For-Breakdance 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mpc-clearvibe-wp-for-breakdance\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-09-11T14:57:40+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: mpc-clearvibe-wp-for-breakdance\n"
+
+#. Plugin Name of the plugin
+#: mpc-clearvibe-wp-for-breakdance.php
+msgid "MPC-ClearVibe-WP For-Breakdance"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: mpc-clearvibe-wp-for-breakdance.php
+msgid "https://wonders4you.com/"
+msgstr ""
+
+#. Description of the plugin
+#: mpc-clearvibe-wp-for-breakdance.php
+msgid "Exposes Breakdance page builder functionality (builder content/tree, templates, global settings, classes, presets, variables, forms, CSS cache) as MCP abilities for MPC-ClearVibe-WP."
+msgstr ""
+
+#. Author of the plugin
+#: mpc-clearvibe-wp-for-breakdance.php
+msgid "Tomasz Urban"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:40
+msgid "Breakdance"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:41
+msgid "Breakdance general: version, info, global settings."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:44
+msgid "Breakdance Templates"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:45
+msgid "Breakdance templates: list, create, update, delete, conditions."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:48
+msgid "Breakdance Content"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:49
+msgid "Breakdance builder content: tree, nodes, render, cache."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:52
+msgid "Breakdance Global Design"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:53
+msgid "Breakdance global settings, classes, presets, variables, custom CSS."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:56
+msgid "Breakdance Forms"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:57
+msgid "Breakdance form submissions (read, export, delete). Contains personal data."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:60
+msgid "Breakdance Maintenance"
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:61
+msgid "Breakdance CSS cache, settings export/import."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:97
+msgid "An MCP client will be able to read and modify Breakdance global settings. Enable only if you trust the client."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:98
+msgid "An MCP client will be able to read and replace the builder element tree on posts. Incorrect tree JSON can break the page layout."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:99
+msgid "An MCP client will be able to modify global classes, presets, variables, and custom CSS. Changes affect the entire site."
+msgstr ""
+
+#: includes/class-mpc-clearvibe-wp-for-breakdance.php:100
+msgid "Form submissions contain personal data (names, emails, IP addresses). Enable only if you accept the privacy risk (GDPR)."
+msgstr ""
