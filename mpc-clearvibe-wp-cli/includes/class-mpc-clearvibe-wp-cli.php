@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * CLI ability provider.
  */
-class MPC_ClearVibe_WP_CLI implements MPC_ClearVibe_WP_Provider {
+class MPC_ClearVibe_WP_CLI {
 
 	/**
 	 * Category slug.

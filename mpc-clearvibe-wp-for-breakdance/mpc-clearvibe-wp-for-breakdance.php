@@ -24,6 +24,34 @@ if ( ! defined( 'MPC_CLEARVIBE_WP_FOR_BD_VERSION' ) ) {
 }
 
 /**
+ * Detect Breakdance (or Oxygen 6, same codebase).
+ *
+ * Breakdance 3.x defines __BREAKDANCE_VERSION / BREAKDANCE_MODE instead of
+ * BREAKDANCE_VERSION, and its autoloader may not be ready yet on
+ * plugins_loaded — so constants are checked first and an active-plugin
+ * scan is the last resort.
+ */
+function mpc_clearvibe_wp_breakdance_detected(): bool {
+	if ( defined( 'BREAKDANCE_VERSION' ) || defined( '__BREAKDANCE_VERSION' )
+		|| defined( 'BREAKDANCE_MODE' ) || defined( 'OXYGEN_VERSION' )
+		|| class_exists( '\Breakdance\Render\Render' )
+		|| function_exists( '\Breakdance\Render\render' ) ) {
+		return true;
+	}
+
+	$active = (array) get_option( 'active_plugins', array() );
+	if ( is_multisite() ) {
+		$active = array_merge( $active, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+	}
+	foreach ( $active as $plugin ) {
+		if ( preg_match( '#^(breakdance|oxygen[^/]*)/#', (string) $plugin ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Load the Breakdance provider.
  */
 function mpc_clearvibe_wp_for_breakdance_load(): void {
@@ -32,11 +60,12 @@ function mpc_clearvibe_wp_for_breakdance_load(): void {
 	}
 
 	// Only load if Breakdance (or Oxygen 6, same codebase) is active.
-	if ( ! defined( 'BREAKDANCE_VERSION' ) && ! class_exists( '\Breakdance\Render\Render' ) && ! defined( 'OXYGEN_VERSION' ) ) {
+	if ( ! mpc_clearvibe_wp_breakdance_detected() ) {
 		return;
 	}
 
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-bd-tree-repository.php';
 	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-for-breakdance.php';
 	MPC_ClearVibe_WP_For_Breakdance::init();
 }
-add_action( 'plugins_loaded', 'mpc_clearvibe_wp_for_breakdance_load', 35 );
+add_action( 'plugins_loaded', 'mpc_clearvibe_wp_for_breakdance_load', 100 );

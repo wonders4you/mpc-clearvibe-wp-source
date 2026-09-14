@@ -27,8 +27,21 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	public static function init(): void {
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
+		add_filter( 'mpc_clearvibe_wp_provider_groups', array( __CLASS__, 'register_provider' ) );
 		add_filter( 'mpc_clearvibe_wp_default_disabled_categories', array( __CLASS__, 'disable_by_default' ) );
 		add_filter( 'mpc_clearvibe_wp_category_warnings', array( __CLASS__, 'register_category_warnings' ) );
+	}
+
+	/**
+	 * Add this class to the ClearVibe loader via filter (declarative, no
+	 * side-effect mutation of MPC_ClearVibe_WP_Loader::$groups).
+	 *
+	 * @param array<int, class-string> $groups Provider classes.
+	 * @return array<int, class-string>
+	 */
+	public static function register_provider( array $groups ): array {
+		$groups[] = __CLASS__;
+		return $groups;
 	}
 
 	/**
@@ -135,17 +148,27 @@ class MPC_ClearVibe_WP_For_Breakdance {
 		) );
 	}
 
-	private static function register_with_loader(): void {
-		if ( class_exists( 'MPC_ClearVibe_WP_Loader' ) ) {
-			if ( ! in_array( __CLASS__, MPC_ClearVibe_WP_Loader::$groups, true ) ) {
-				MPC_ClearVibe_WP_Loader::$groups[] = __CLASS__;
-			}
-		}
-	}
-
 	// ═══════════════════════════════════════════════════════════
 	// BREAKDANCE-SPECIFIC HELPERS
 	// ═══════════════════════════════════════════════════════════
+
+	/**
+	 * Verify the post exists and the current user can edit it.
+	 * Returns WP_Post on success, error array on failure.
+	 *
+	 * @param int   $post_id Post ID.
+	 * @return \WP_Post|array{error: string}
+	 */
+	private static function check_post_access( int $post_id ) {
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return array( 'error' => 'Post not found.' );
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return array( 'error' => 'You do not have permission to edit this post.' );
+		}
+		return $post;
+	}
 
 	/**
 	 * Option prefix used by Breakdance (also Oxygen 6 — same codebase).
@@ -180,204 +203,6 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	}
 
 	/**
-	 * Read the builder data meta for a post and return the decoded tree.
-	 * Supports both the tree_json_string wrapper and direct tree formats.
-	 *
-	 * @return array{data: mixed, tree: array|null, raw: string}
-	 */
-	private static function get_builder_data( int $post_id ): array {
-		$meta_key = defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? '_oxygen_data' : '_breakdance_data';
-		$raw = get_post_meta( $post_id, $meta_key, true );
-		if ( empty( $raw ) ) {
-			return array( 'data' => null, 'tree' => null, 'raw' => '' );
-		}
-		$data = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
-		if ( ! is_array( $data ) ) {
-			return array( 'data' => null, 'tree' => null, 'raw' => is_string( $raw ) ? $raw : '' );
-		}
-		// Support tree_json_string wrapper (double-encoded).
-		if ( isset( $data['tree_json_string'] ) && is_string( $data['tree_json_string'] ) ) {
-			$tree = json_decode( $data['tree_json_string'], true );
-			return array( 'data' => $data, 'tree' => is_array( $tree ) ? $tree : null, 'raw' => $raw );
-		}
-		// Direct tree format.
-		if ( isset( $data['tree'] ) ) {
-			return array( 'data' => $data, 'tree' => $data['tree'], 'raw' => $raw );
-		}
-		// The data itself might be the tree.
-		return array( 'data' => $data, 'tree' => $data, 'raw' => $raw );
-	}
-
-	/**
-	 * Encode tree data back into the Breakdance meta format.
-	 */
-	private static function encode_builder_data( array $tree ): string {
-		$envelope = array(
-			'tree_json_string' => wp_json_encode( $tree ),
-			'tree'             => $tree,
-		);
-		return wp_json_encode( $envelope );
-	}
-
-	/**
-	 * Save builder data for a post and clear CSS cache.
-	 */
-	private static function save_builder_data( int $post_id, array $tree ): bool {
-		$meta_key = defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? '_oxygen_data' : '_breakdance_data';
-		$json = self::encode_builder_data( $tree );
-		$result = update_post_meta( $post_id, $meta_key, $json );
-
-		// Clear CSS cache so changes take effect on next render.
-		$css_key = defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? '_oxygen_css_cache' : '_breakdance_css_cache';
-		delete_post_meta( $post_id, $css_key );
-		if ( function_exists( 'do_action' ) ) {
-			do_action( 'breakdance_clear_cache', $post_id );
-		}
-		return (bool) $result;
-	}
-
-	/**
-	 * Recursively find a node by ID in the tree.
-	 */
-	private static function find_node( array $tree, int $node_id ): ?array {
-		$children = $tree['children'] ?? $tree['root']['children'] ?? array();
-		foreach ( $children as $child ) {
-			if ( isset( $child['id'] ) && (int) $child['id'] === $node_id ) {
-				return $child;
-			}
-			if ( isset( $child['children'] ) && is_array( $child['children'] ) ) {
-				$found = self::find_node( $child, $node_id );
-				if ( $found !== null ) {
-					return $found;
-				}
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * Recursively replace a node by ID in the tree. Returns modified tree or null.
-	 */
-	private static function replace_node( array $tree, int $node_id, array $new_node ): ?array {
-		if ( isset( $tree['children'] ) && is_array( $tree['children'] ) ) {
-			foreach ( $tree['children'] as $i => $child ) {
-				if ( isset( $child['id'] ) && (int) $child['id'] === $node_id ) {
-					$new_node['id'] = $node_id;
-					$tree['children'][ $i ] = $new_node;
-					return $tree;
-				}
-				if ( isset( $child['children'] ) ) {
-					$result = self::replace_node( $child, $node_id, $new_node );
-					if ( $result !== null ) {
-						$tree['children'][ $i ] = $result;
-						return $tree;
-					}
-				}
-			}
-		}
-		if ( isset( $tree['root'] ) && is_array( $tree['root'] ) && isset( $tree['root']['children'] ) && is_array( $tree['root']['children'] ) ) {
-			$result = self::replace_node( $tree['root'], $node_id, $new_node );
-			if ( $result !== null ) {
-				$tree['root'] = $result;
-				return $tree;
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * Recursively delete a node by ID from the tree. Returns modified tree or null.
-	 */
-	private static function delete_node_recursive( array $tree, int $node_id ): ?array {
-		if ( isset( $tree['children'] ) && is_array( $tree['children'] ) ) {
-			foreach ( $tree['children'] as $i => $child ) {
-				if ( isset( $child['id'] ) && (int) $child['id'] === $node_id ) {
-					array_splice( $tree['children'], $i, 1 );
-					return $tree;
-				}
-				if ( isset( $child['children'] ) ) {
-					$result = self::delete_node_recursive( $child, $node_id );
-					if ( $result !== null ) {
-						$tree['children'][ $i ] = $result;
-						return $tree;
-					}
-				}
-			}
-		}
-		if ( isset( $tree['root'] ) && is_array( $tree['root'] ) && isset( $tree['root']['children'] ) && is_array( $tree['root']['children'] ) ) {
-			$result = self::delete_node_recursive( $tree['root'], $node_id );
-			if ( $result !== null ) {
-				$tree['root'] = $result;
-				return $tree;
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * Add a node as a child of the specified parent node (or root if parent_id is 0).
-	 */
-	private static function add_node_recursive( array $tree, int $parent_id, array $new_node ): ?array {
-		// Assign next node ID.
-		$next_id = $tree['_nextNodeId'] ?? $tree['root']['_nextNodeId'] ?? 0;
-		$next_id = (int) $next_id;
-		$new_node['id'] = $next_id;
-		$next_id++;
-
-		if ( $parent_id === 0 ) {
-			// Add to root children.
-			if ( isset( $tree['children'] ) ) {
-				$tree['children'][] = $new_node;
-			} elseif ( isset( $tree['root']['children'] ) ) {
-				$tree['root']['children'][] = $new_node;
-			} else {
-				$tree['children'] = array( $new_node );
-			}
-			if ( isset( $tree['_nextNodeId'] ) ) {
-				$tree['_nextNodeId'] = $next_id;
-			} elseif ( isset( $tree['root']['_nextNodeId'] ) ) {
-				$tree['root']['_nextNodeId'] = $next_id;
-			}
-			return $tree;
-		}
-
-		if ( isset( $tree['children'] ) && is_array( $tree['children'] ) ) {
-			foreach ( $tree['children'] as $i => $child ) {
-				if ( isset( $child['id'] ) && (int) $child['id'] === $parent_id ) {
-					if ( ! isset( $tree['children'][ $i ]['children'] ) || ! is_array( $tree['children'][ $i ]['children'] ) ) {
-						$tree['children'][ $i ]['children'] = array();
-					}
-					$tree['children'][ $i ]['children'][] = $new_node;
-					if ( isset( $tree['_nextNodeId'] ) ) {
-						$tree['_nextNodeId'] = $next_id;
-					} elseif ( isset( $tree['root']['_nextNodeId'] ) ) {
-						$tree['root']['_nextNodeId'] = $next_id;
-					}
-					return $tree;
-				}
-				if ( isset( $child['children'] ) ) {
-					$result = self::add_node_recursive( $child, $parent_id, $new_node );
-					if ( $result !== null ) {
-						$tree['children'][ $i ] = $result;
-						if ( isset( $tree['_nextNodeId'] ) ) {
-							$tree['_nextNodeId'] = $next_id;
-						}
-						return $tree;
-					}
-				}
-			}
-		}
-		if ( isset( $tree['root'] ) && is_array( $tree['root'] ) && isset( $tree['root']['children'] ) && is_array( $tree['root']['children'] ) ) {
-			$result = self::add_node_recursive( $tree['root'], $parent_id, $new_node );
-			if ( $result !== null ) {
-				$tree['root'] = $result;
-				return $tree;
-			}
-		}
-		return null;
-	}
-
-	/**
 	 * Get the Breakdance template CPT slug.
 	 */
 	private static function template_cpt(): string {
@@ -395,7 +220,48 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	 * Check if Breakdance is active (or Oxygen 6 — same codebase).
 	 */
 	private static function is_active(): bool {
-		return defined( 'BREAKDANCE_VERSION' ) || class_exists( '\Breakdance\Render\Render' ) || defined( 'OXYGEN_VERSION' );
+		return defined( 'BREAKDANCE_VERSION' ) || defined( '__BREAKDANCE_VERSION' )
+			|| defined( 'BREAKDANCE_MODE' ) || defined( 'OXYGEN_VERSION' )
+			|| class_exists( '\Breakdance\Render\Render' )
+			|| function_exists( '\Breakdance\Render\render' );
+	}
+
+	/**
+	 * Whitelisted element-type conversions: source type => target type =>
+	 * config. NEVER a free-for-all "any type → any type" — a pair lands
+	 * here only after both element schemas were compared and the
+	 * conversion was smoke-tested on a throwaway page on dev.
+	 *
+	 * Pair config: 'label' (string), 'notes' (string[] warnings surfaced
+	 * in the report), 'map' (optional callable( array $node ): string[]
+	 * that may rewrite data.properties and returns descriptions of what
+	 * it mapped).
+	 *
+	 * @return array<string, array<string, array{label:string, notes:string[], map:?callable}>>
+	 */
+	private static function conversion_pairs(): array {
+		$pairs = array(
+			// Verified on dev (2026-09-13, see Flow for Breakdance): the
+			// type swap keeps id, meta.classes and children; renders as a
+			// native <section> with the full Design panel.
+			'EssentialElements\\Container' => array(
+				'EssentialElements\\Section' => array(
+					'label' => 'Container → Section',
+					'notes' => array(
+						'Native Section adds its own .section-container wrapper (max-width + padding). If the element wraps an inner max-width container already, add a CSS reset such as: .bde-section.your-class > .section-container { display:block; max-width:none; padding:0; }',
+						'The auto-class changes from bde-f-container-* to bde-section-* — CSS scoped to the old auto-class stops applying.',
+					),
+					'map'   => null,
+				),
+			),
+		);
+
+		/**
+		 * Extend/adjust the element-conversion whitelist. Receives the raw
+		 * pair map: [ source_type => [ target_type => config ] ].
+		 */
+		$filtered = apply_filters( 'mpc_clearvibe_wp_bd_conversion_pairs', $pairs );
+		return is_array( $filtered ) ? $filtered : $pairs;
 	}
 
 	// ═══════════════════════════════════════════════════════════
@@ -420,20 +286,24 @@ class MPC_ClearVibe_WP_For_Breakdance {
 		self::reg( $p . 'get-template', 'Get Breakdance template', 'Gets a single Breakdance template by ID.', self::CATEGORY_TEMPLATES, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_template' ) );
 		self::reg( $p . 'create-template', 'Create Breakdance template', 'Creates a new Breakdance template.', self::CATEGORY_TEMPLATES, array( 'title' => array( 'type' => 'string', 'required' => true ), 'type' => array( 'type' => 'string', 'description' => 'single, archive, 404, search, all-singles, header, footer, etc.' ) ), array( __CLASS__, 'create_template' ), 'edit_posts' );
 		self::reg( $p . 'update-template', 'Update Breakdance template', 'Updates a Breakdance template post.', self::CATEGORY_TEMPLATES, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'status' => array( 'type' => 'string' ) ), array( __CLASS__, 'update_template' ), 'edit_posts' );
-		self::reg( $p . 'delete-template', 'Delete Breakdance template', 'Deletes a Breakdance template.', self::CATEGORY_TEMPLATES, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'force' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'delete_template' ), 'edit_posts' );
+		self::reg( $p . 'delete-template', 'Delete Breakdance template', 'Deletes a Breakdance template. Templates are site-wide layouts — requires manage_options.', self::CATEGORY_TEMPLATES, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'force' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'delete_template' ), 'manage_options' );
 		self::reg( $p . 'get-template-settings', 'Get Breakdance template settings', 'Gets template conditions and type for a template.', self::CATEGORY_TEMPLATES, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_template_settings' ) );
 		self::reg( $p . 'update-template-settings', 'Update Breakdance template settings', 'Updates template conditions and type.', self::CATEGORY_TEMPLATES, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'settings' => array( 'type' => 'object', 'required' => true, 'description' => 'type, ruleGroups, priority, fallback' ) ), array( __CLASS__, 'update_template_settings' ), 'edit_posts' );
 		self::reg( $p . 'list-template-types', 'List Breakdance template types', 'Lists all available Breakdance template types.', self::CATEGORY_TEMPLATES, array(), array( __CLASS__, 'list_template_types' ) );
 
-		// ─── Builder Content (8) ───────────────────────────────
+		// ─── Builder Content (10) ──────────────────────────────
 		self::reg( $p . 'get-builder-tree', 'Get Breakdance builder tree', 'Reads and decodes the Breakdance element tree for a post.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_builder_tree' ) );
-		self::reg( $p . 'update-builder-tree', 'Update Breakdance builder tree', 'Replaces the entire element tree for a post. Pass a JSON string of the tree.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'tree' => array( 'type' => 'string', 'required' => true, 'format' => 'raw', 'description' => 'JSON string of the Breakdance element tree' ) ), array( __CLASS__, 'update_builder_tree' ), 'edit_posts' );
+		self::reg( $p . 'list-nodes', 'List Breakdance nodes', 'Lists all element nodes as a flat list with breadcrumb paths, labels, classes and children counts — easier to navigate than the raw tree JSON.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'list_nodes' ) );
+		self::reg( $p . 'update-builder-tree', 'Update Breakdance builder tree', 'Replaces the entire element tree for a post. Pass a JSON string of the tree. Set dry_run=true to validate without writing.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'tree' => array( 'type' => 'string', 'required' => true, 'format' => 'raw', 'description' => 'JSON string of the Breakdance element tree' ), 'dry_run' => array( 'type' => 'boolean', 'description' => 'If true, validate the tree JSON and return a preview without writing.' ) ), array( __CLASS__, 'update_builder_tree' ), 'edit_posts' );
 		self::reg( $p . 'get-node', 'Get Breakdance node', 'Gets a single element node by ID from the tree.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'node_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_node' ) );
-		self::reg( $p . 'update-node', 'Update Breakdance node', 'Updates a single element node by ID in the tree.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'node_id' => array( 'type' => 'integer', 'required' => true ), 'node' => array( 'type' => 'object', 'required' => true, 'description' => 'Replacement node data' ) ), array( __CLASS__, 'update_node' ), 'edit_posts' );
+		self::reg( $p . 'update-node', 'Update Breakdance node', 'Updates a single element node by ID in the tree. Set dry_run=true to preview the replacement without writing.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'node_id' => array( 'type' => 'integer', 'required' => true ), 'node' => array( 'type' => 'object', 'required' => true, 'description' => 'Replacement node data' ), 'dry_run' => array( 'type' => 'boolean', 'description' => 'If true, return the would-be-saved node without writing.' ) ), array( __CLASS__, 'update_node' ), 'edit_posts' );
 		self::reg( $p . 'add-node', 'Add Breakdance node', 'Adds a new element node to the tree as a child of the specified parent (0 for root).', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'parent_id' => array( 'type' => 'integer', 'required' => true, 'description' => 'Parent node ID, 0 for root' ), 'node' => array( 'type' => 'object', 'required' => true, 'description' => 'New node data (id will be auto-assigned)' ) ), array( __CLASS__, 'add_node' ), 'edit_posts' );
 		self::reg( $p . 'delete-node', 'Delete Breakdance node', 'Removes an element node by ID from the tree.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'node_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'delete_node' ), 'edit_posts' );
+		self::reg( $p . 'convert-element', 'Convert Breakdance element type', 'Converts an element to a whitelisted native type in place, preserving id, classes and children (e.g. Fundamental Container → native Section). dry_run returns a report without writing. Extend the whitelist via the mpc_clearvibe_wp_bd_conversion_pairs filter.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'node_id' => array( 'type' => 'integer', 'required' => true ), 'target_type' => array( 'type' => 'string', 'required' => true, 'description' => 'Target element type, e.g. EssentialElements\\Section' ), 'dry_run' => array( 'type' => 'boolean', 'description' => 'If true, return the conversion report without writing.' ) ), array( __CLASS__, 'convert_element' ), 'edit_posts' );
 		self::reg( $p . 'render-post', 'Render Breakdance post', 'Server-side renders a post/template and returns the HTML.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'render_post' ) );
 		self::reg( $p . 'clear-post-cache', 'Clear Breakdance post cache', 'Clears the CSS cache for a single post.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'clear_post_cache' ), 'edit_posts' );
+		self::reg( $p . 'list-backups', 'List Breakdance tree backups', 'Lists recent _breakdance_data backups for a post (rotating 10). Each tree write (update-builder-tree, update-node, add-node, delete-node) creates a backup first.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'list_backups' ), 'edit_posts' );
+		self::reg( $p . 'restore-backup', 'Restore Breakdance tree backup', 'Restores a previous _breakdance_data backup by timestamp, overwriting the current tree. The current tree is backed up before the restore.', self::CATEGORY_CONTENT, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'timestamp' => array( 'type' => 'integer', 'required' => true, 'description' => 'Backup timestamp from list-backups' ) ), array( __CLASS__, 'restore_backup' ), 'edit_posts' );
 
 		// ─── Global Design (15) ────────────────────────────────
 		self::reg( $p . 'get-global-settings', 'Get Breakdance global settings', 'Returns the Breakdance global settings envelope.', self::CATEGORY_GLOBAL, array(), array( __CLASS__, 'get_global_settings' ), 'manage_options' );
@@ -464,8 +334,6 @@ class MPC_ClearVibe_WP_For_Breakdance {
 		self::reg( $p . 'get-cache-info', 'Get Breakdance cache info', 'Returns info about the Breakdance CSS cache.', self::CATEGORY_MAINT, array(), array( __CLASS__, 'get_cache_info' ), 'manage_options' );
 		self::reg( $p . 'export-settings', 'Export Breakdance settings', 'Exports Breakdance global settings, presets, selectors, and variables.', self::CATEGORY_MAINT, array(), array( __CLASS__, 'export_settings' ), 'manage_options' );
 		self::reg( $p . 'import-settings', 'Import Breakdance settings', 'Imports Breakdance settings from a JSON string.', self::CATEGORY_MAINT, array( 'json' => array( 'type' => 'string', 'required' => true, 'format' => 'raw' ) ), array( __CLASS__, 'import_settings' ), 'manage_options' );
-
-		self::register_with_loader();
 	}
 
 	// ═══════════════════════════════════════════════════════════
@@ -474,9 +342,10 @@ class MPC_ClearVibe_WP_For_Breakdance {
 
 	public static function get_version( array $input ): array {
 		return array(
-			'breakdance_version' => defined( 'BREAKDANCE_VERSION' ) ? BREAKDANCE_VERSION : null,
+			'breakdance_version' => defined( 'BREAKDANCE_VERSION' ) ? BREAKDANCE_VERSION : ( defined( '__BREAKDANCE_VERSION' ) ? __BREAKDANCE_VERSION : null ),
+			'breakdance_mode'    => defined( 'BREAKDANCE_MODE' ) ? BREAKDANCE_MODE : null,
 			'oxygen_version'     => defined( 'OXYGEN_VERSION' ) ? OXYGEN_VERSION : null,
-			'brand'              => defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? 'oxygen' : 'breakdance',
+			'brand'              => MPC_ClearVibe_WP_Bd_Tree_Repository::is_oxygen() ? 'oxygen' : 'breakdance',
 			'is_active'          => self::is_active(),
 		);
 	}
@@ -485,7 +354,7 @@ class MPC_ClearVibe_WP_For_Breakdance {
 		$cpt = self::template_cpt();
 		$form_cpt = self::form_cpt();
 		$info = array(
-			'brand'           => defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? 'oxygen' : 'breakdance',
+			'brand'           => MPC_ClearVibe_WP_Bd_Tree_Repository::is_oxygen() ? 'oxygen' : 'breakdance',
 			'template_cpt'    => $cpt,
 			'form_cpt'        => $form_cpt,
 			'template_count'  => 0,
@@ -543,8 +412,10 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	}
 
 	public static function get_template( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || $post->post_type !== self::template_cpt() ) {
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( $post->post_type !== self::template_cpt() ) {
 			return array( 'error' => 'Template not found.' );
 		}
 		$settings = get_post_meta( $post->ID, '_breakdance_template_settings', true );
@@ -578,8 +449,10 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	}
 
 	public static function update_template( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || $post->post_type !== self::template_cpt() ) {
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( $post->post_type !== self::template_cpt() ) {
 			return array( 'error' => 'Template not found.' );
 		}
 		$args = array( 'ID' => $post->ID );
@@ -593,8 +466,10 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	}
 
 	public static function delete_template( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || $post->post_type !== self::template_cpt() ) {
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( $post->post_type !== self::template_cpt() ) {
 			return array( 'error' => 'Template not found.' );
 		}
 		wp_delete_post( $post->ID, $input['force'] ?? true );
@@ -602,8 +477,10 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	}
 
 	public static function get_template_settings( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || $post->post_type !== self::template_cpt() ) {
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( $post->post_type !== self::template_cpt() ) {
 			return array( 'error' => 'Template not found.' );
 		}
 		$settings = get_post_meta( $post->ID, '_breakdance_template_settings', true );
@@ -612,8 +489,10 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	}
 
 	public static function update_template_settings( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || $post->post_type !== self::template_cpt() ) {
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( $post->post_type !== self::template_cpt() ) {
 			return array( 'error' => 'Template not found.' );
 		}
 		if ( ! is_array( $input['settings'] ) ) {
@@ -645,35 +524,62 @@ class MPC_ClearVibe_WP_For_Breakdance {
 
 	public static function get_builder_tree( array $input ): array {
 		$post_id = (int) $input['post_id'];
-		$post = get_post( $post_id );
-		if ( ! $post ) { return array( 'error' => 'Post not found.' ); }
-		$bd = self::get_builder_data( $post_id );
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$bd = MPC_ClearVibe_WP_Bd_Tree_Repository::get_tree_data( $post_id );
 		if ( $bd['tree'] === null ) {
 			return array( 'error' => 'No Breakdance builder data found for this post.' );
 		}
 		return array( 'post_id' => $post_id, 'tree' => $bd['tree'] );
 	}
 
+	public static function list_nodes( array $input ): array {
+		$post_id = (int) $input['post_id'];
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$bd = MPC_ClearVibe_WP_Bd_Tree_Repository::get_tree_data( $post_id );
+		if ( $bd['tree'] === null ) {
+			return array( 'error' => 'No builder data found.' );
+		}
+		$nodes = MPC_ClearVibe_WP_Bd_Tree_Repository::list_nodes( $bd['tree'] );
+		return array(
+			'post_id' => $post_id,
+			'nodes'   => $nodes,
+			'count'   => count( $nodes ),
+		);
+	}
+
 	public static function update_builder_tree( array $input ): array {
 		$post_id = (int) $input['post_id'];
-		$post = get_post( $post_id );
-		if ( ! $post ) { return array( 'error' => 'Post not found.' ); }
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
 		$tree = json_decode( $input['tree'], true );
 		if ( ! is_array( $tree ) ) {
 			return array( 'error' => 'Invalid tree JSON.' );
 		}
-		$saved = self::save_builder_data( $post_id, $tree );
+		$dry_run = ! empty( $input['dry_run'] );
+		if ( $dry_run ) {
+			return array(
+				'post_id' => $post_id,
+				'dry_run' => true,
+				'valid'   => true,
+				'node_count' => MPC_ClearVibe_WP_Bd_Tree_Repository::count_nodes( $tree ),
+			);
+		}
+		$saved = MPC_ClearVibe_WP_Bd_Tree_Repository::save_tree( $post_id, $tree );
 		return array( 'post_id' => $post_id, 'saved' => $saved );
 	}
 
 	public static function get_node( array $input ): array {
 		$post_id = (int) $input['post_id'];
 		$node_id = (int) $input['node_id'];
-		$bd = self::get_builder_data( $post_id );
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$bd = MPC_ClearVibe_WP_Bd_Tree_Repository::get_tree_data( $post_id );
 		if ( $bd['tree'] === null ) {
 			return array( 'error' => 'No builder data found.' );
 		}
-		$node = self::find_node( $bd['tree'], $node_id );
+		$node = MPC_ClearVibe_WP_Bd_Tree_Repository::find_node( $bd['tree'], $node_id );
 		if ( $node === null ) {
 			return array( 'error' => 'Node not found.' );
 		}
@@ -683,36 +589,59 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	public static function update_node( array $input ): array {
 		$post_id = (int) $input['post_id'];
 		$node_id = (int) $input['node_id'];
-		$bd = self::get_builder_data( $post_id );
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$bd = MPC_ClearVibe_WP_Bd_Tree_Repository::get_tree_data( $post_id );
 		if ( $bd['tree'] === null ) {
 			return array( 'error' => 'No builder data found.' );
 		}
 		if ( ! is_array( $input['node'] ) ) {
 			return array( 'error' => 'node must be an object.' );
 		}
-		$result = self::replace_node( $bd['tree'], $node_id, $input['node'] );
+		$current = MPC_ClearVibe_WP_Bd_Tree_Repository::find_node( $bd['tree'], $node_id );
+		if ( $current === null ) {
+			return array( 'error' => 'Node not found.' );
+		}
+		$result = MPC_ClearVibe_WP_Bd_Tree_Repository::replace_node( $bd['tree'], $node_id, $input['node'] );
 		if ( $result === null ) {
 			return array( 'error' => 'Node not found.' );
 		}
-		$saved = self::save_builder_data( $post_id, $result );
+		$dry_run = ! empty( $input['dry_run'] );
+		if ( $dry_run ) {
+			return array(
+				'post_id' => $post_id,
+				'node_id' => $node_id,
+				'dry_run' => true,
+				'node'    => $input['node'],
+				'current' => array(
+					'type'           => (string) ( $current['data']['type'] ?? '' ),
+					'classes'        => array_values( (array) ( $current['data']['properties']['meta']['classes'] ?? array() ) ),
+					'children_count' => isset( $current['children'] ) && is_array( $current['children'] ) ? count( $current['children'] ) : 0,
+					'property_keys'  => array_keys( (array) ( $current['data']['properties'] ?? array() ) ),
+				),
+			);
+		}
+		$saved = MPC_ClearVibe_WP_Bd_Tree_Repository::save_tree( $post_id, $result );
 		return array( 'post_id' => $post_id, 'node_id' => $node_id, 'saved' => $saved );
 	}
 
 	public static function add_node( array $input ): array {
 		$post_id = (int) $input['post_id'];
 		$parent_id = (int) $input['parent_id'];
-		$bd = self::get_builder_data( $post_id );
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$bd = MPC_ClearVibe_WP_Bd_Tree_Repository::get_tree_data( $post_id );
 		if ( $bd['tree'] === null ) {
 			return array( 'error' => 'No builder data found.' );
 		}
 		if ( ! is_array( $input['node'] ) ) {
 			return array( 'error' => 'node must be an object.' );
 		}
-		$result = self::add_node_recursive( $bd['tree'], $parent_id, $input['node'] );
+		$result = MPC_ClearVibe_WP_Bd_Tree_Repository::add_node( $bd['tree'], $parent_id, $input['node'] );
 		if ( $result === null ) {
 			return array( 'error' => 'Parent node not found.' );
 		}
-		$saved = self::save_builder_data( $post_id, $result );
+		$saved = MPC_ClearVibe_WP_Bd_Tree_Repository::save_tree( $post_id, $result );
 		// Find the newly added node ID.
 		$new_id = $result['_nextNodeId'] ?? $result['root']['_nextNodeId'] ?? null;
 		if ( $new_id !== null ) { $new_id = (int) $new_id - 1; }
@@ -722,22 +651,77 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	public static function delete_node( array $input ): array {
 		$post_id = (int) $input['post_id'];
 		$node_id = (int) $input['node_id'];
-		$bd = self::get_builder_data( $post_id );
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$bd = MPC_ClearVibe_WP_Bd_Tree_Repository::get_tree_data( $post_id );
 		if ( $bd['tree'] === null ) {
 			return array( 'error' => 'No builder data found.' );
 		}
-		$result = self::delete_node_recursive( $bd['tree'], $node_id );
+		$result = MPC_ClearVibe_WP_Bd_Tree_Repository::delete_node( $bd['tree'], $node_id );
 		if ( $result === null ) {
 			return array( 'error' => 'Node not found.' );
 		}
-		$saved = self::save_builder_data( $post_id, $result );
+		$saved = MPC_ClearVibe_WP_Bd_Tree_Repository::save_tree( $post_id, $result );
 		return array( 'post_id' => $post_id, 'node_id' => $node_id, 'deleted' => true, 'saved' => $saved );
+	}
+
+	public static function convert_element( array $input ): array {
+		$post_id = (int) $input['post_id'];
+		$node_id = (int) $input['node_id'];
+		$target  = (string) $input['target_type'];
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$bd = MPC_ClearVibe_WP_Bd_Tree_Repository::get_tree_data( $post_id );
+		if ( $bd['tree'] === null ) {
+			return array( 'error' => 'No builder data found.' );
+		}
+		$node = MPC_ClearVibe_WP_Bd_Tree_Repository::find_node( $bd['tree'], $node_id );
+		if ( $node === null ) {
+			return array( 'error' => 'Node not found.' );
+		}
+
+		$source = (string) ( $node['data']['type'] ?? '' );
+		$pair   = self::conversion_pairs()[ $source ][ $target ] ?? null;
+		if ( null === $pair ) {
+			return array(
+				'error'    => sprintf( 'Conversion %s → %s is not whitelisted.', $source, $target ),
+				'allowed'  => array_keys( self::conversion_pairs()[ $source ] ?? array() ),
+			);
+		}
+
+		$dry_run = ! empty( $input['dry_run'] );
+		$report  = array(
+			'post_id'        => $post_id,
+			'node_id'        => $node_id,
+			'from_type'      => $source,
+			'to_type'        => $target,
+			'dry_run'        => $dry_run,
+			'classes'        => array_values( (array) ( $node['data']['properties']['meta']['classes'] ?? array() ) ),
+			'children_count' => isset( $node['children'] ) && is_array( $node['children'] ) ? count( $node['children'] ) : 0,
+			'property_keys'  => array_keys( (array) ( $node['data']['properties'] ?? array() ) ),
+			'mapped'         => array(),
+			'warnings'       => (array) ( $pair['notes'] ?? array() ),
+		);
+		if ( $dry_run ) {
+			return $report;
+		}
+
+		$node['data']['type'] = $target;
+		if ( is_callable( $pair['map'] ?? null ) ) {
+			$report['mapped'] = (array) call_user_func( $pair['map'], $node );
+		}
+		$new_tree = MPC_ClearVibe_WP_Bd_Tree_Repository::replace_node( $bd['tree'], $node_id, $node );
+		if ( null === $new_tree ) {
+			return array( 'error' => 'Node not found.' );
+		}
+		$report['saved'] = MPC_ClearVibe_WP_Bd_Tree_Repository::save_tree( $post_id, $new_tree );
+		return $report;
 	}
 
 	public static function render_post( array $input ): array {
 		$post_id = (int) $input['post_id'];
-		$post = get_post( $post_id );
-		if ( ! $post ) { return array( 'error' => 'Post not found.' ); }
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
 		if ( function_exists( '\Breakdance\Render\render' ) ) {
 			$html = \Breakdance\Render\render( $post_id );
 			return array( 'post_id' => $post_id, 'html' => $html );
@@ -747,12 +731,35 @@ class MPC_ClearVibe_WP_For_Breakdance {
 
 	public static function clear_post_cache( array $input ): array {
 		$post_id = (int) $input['post_id'];
-		$post = get_post( $post_id );
-		if ( ! $post ) { return array( 'error' => 'Post not found.' ); }
-		$css_key = defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? '_oxygen_css_cache' : '_breakdance_css_cache';
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$css_key = MPC_ClearVibe_WP_Bd_Tree_Repository::css_cache_meta_key();
 		delete_post_meta( $post_id, $css_key );
 		do_action( 'breakdance_clear_cache', $post_id );
 		return array( 'post_id' => $post_id, 'cleared' => true );
+	}
+
+	public static function list_backups( array $input ): array {
+		$post_id = (int) $input['post_id'];
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		return array(
+			'post_id' => $post_id,
+			'backups' => MPC_ClearVibe_WP_Bd_Tree_Repository::backups( $post_id ),
+		);
+	}
+
+	public static function restore_backup( array $input ): array {
+		$post_id = (int) $input['post_id'];
+		$ts      = (int) $input['timestamp'];
+		$check = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		// Back up the current tree before overwriting it with the restore.
+		MPC_ClearVibe_WP_Bd_Tree_Repository::backup( $post_id );
+		if ( ! MPC_ClearVibe_WP_Bd_Tree_Repository::restore( $post_id, $ts ) ) {
+			return array( 'error' => 'Backup not found or invalid.' );
+		}
+		return array( 'post_id' => $post_id, 'restored' => $ts );
 	}
 
 	// ═══════════════════════════════════════════════════════════
@@ -1044,7 +1051,7 @@ class MPC_ClearVibe_WP_For_Breakdance {
 
 	public static function regenerate_css( array $input ): array {
 		// Query all posts with Breakdance builder data.
-		$meta_key = defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? '_oxygen_data' : '_breakdance_data';
+		$meta_key = MPC_ClearVibe_WP_Bd_Tree_Repository::data_meta_key();
 		global $wpdb;
 		$post_ids = $wpdb->get_col( $wpdb->prepare(
 			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s",
@@ -1053,7 +1060,7 @@ class MPC_ClearVibe_WP_For_Breakdance {
 		$regenerated = 0;
 		foreach ( $post_ids as $post_id ) {
 			$post_id = (int) $post_id;
-			$css_key = defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? '_oxygen_css_cache' : '_breakdance_css_cache';
+			$css_key = MPC_ClearVibe_WP_Bd_Tree_Repository::css_cache_meta_key();
 			delete_post_meta( $post_id, $css_key );
 			if ( function_exists( '\Breakdance\Render\generateCacheForPost' ) ) {
 				\Breakdance\Render\generateCacheForPost( $post_id );
@@ -1064,7 +1071,7 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	}
 
 	public static function clear_cache_all( array $input ): array {
-		$meta_key = defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? '_oxygen_css_cache' : '_breakdance_css_cache';
+		$meta_key = MPC_ClearVibe_WP_Bd_Tree_Repository::css_cache_meta_key();
 		global $wpdb;
 		$deleted = $wpdb->query( $wpdb->prepare(
 			"DELETE FROM {$wpdb->postmeta} WHERE meta_key = %s",
@@ -1075,7 +1082,7 @@ class MPC_ClearVibe_WP_For_Breakdance {
 	}
 
 	public static function get_cache_info( array $input ): array {
-		$meta_key = defined( 'OXYGEN_VERSION' ) && ! defined( 'BREAKDANCE_VERSION' ) ? '_oxygen_css_cache' : '_breakdance_css_cache';
+		$meta_key = MPC_ClearVibe_WP_Bd_Tree_Repository::css_cache_meta_key();
 		global $wpdb;
 		$count = (int) $wpdb->get_var( $wpdb->prepare(
 			"SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s",

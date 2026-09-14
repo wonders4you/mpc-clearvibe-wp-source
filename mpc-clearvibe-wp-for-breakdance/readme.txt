@@ -19,7 +19,7 @@ Requires: MPC-ClearVibe-WP (core plugin) + Breakdance (or Oxygen 6).
 All categories are disabled by default. An administrator must enable them in the
 MPC-ClearVibe-WP settings before an MCP client can use them.
 
-= Categories and abilities (44 total) =
+= Categories and abilities (48 total) =
 
 = Breakdance (4) =
 * get-version, get-info, get-settings, update-settings
@@ -28,9 +28,9 @@ MPC-ClearVibe-WP settings before an MCP client can use them.
 * list-templates, get-template, create-template, update-template, delete-template
 * get-template-settings, update-template-settings, list-template-types
 
-= Breakdance Content (8) =
-* get-builder-tree, update-builder-tree, get-node, update-node, add-node, delete-node
-* render-post, clear-post-cache
+= Breakdance Content (12) =
+* get-builder-tree, list-nodes, update-builder-tree (dry_run), get-node, update-node (dry_run), add-node, delete-node
+* convert-element (dry_run, whitelisted pairs), render-post, clear-post-cache, list-backups, restore-backup
 
 = Breakdance Global Design (15) =
 * get-global-settings, update-global-settings

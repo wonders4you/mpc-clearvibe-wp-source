@@ -1496,7 +1496,7 @@ class MPC_ClearVibe_WP_Content {
 
 		return new \WP_Error(
 			'mpc_clearvibe_wp_design_dirty',
-			__( 'Block markup failed design lint (inline styles duplicating palette tokens or repeated spacing signatures). Either refactor to presets/classes, or retry with design_dirty=true and design_dirty_reason.', 'mpc-clearvibe-wp' ),
+			__( 'Block markup failed design lint (non-canonical markup, classes that do not match block attrs, inline styles duplicating palette tokens, or repeated spacing signatures). Either refactor to presets/classes, or retry with design_dirty=true and design_dirty_reason.', 'mpc-clearvibe-wp' ),
 			array( 'warnings' => $warnings )
 		);
 	}
@@ -2851,10 +2851,14 @@ class MPC_ClearVibe_WP_Content {
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 		}
 
-		$is_url     = (bool) filter_var( $source, FILTER_VALIDATE_URL );
-		$downloaded = false;
+		$is_url      = (bool) filter_var( $source, FILTER_VALIDATE_URL );
+		$downloaded  = false;
+		$remote_name = '';
 
 		if ( $is_url ) {
+			$remote_path = wp_parse_url( $source, PHP_URL_PATH );
+			$remote_name = is_string( $remote_path ) ? sanitize_file_name( basename( $remote_path ) ) : '';
+
 			$source = MPC_ClearVibe_WP_Security::download_limited_file( $source, MPC_ClearVibe_WP_Security::max_media_download_bytes() );
 			if ( is_wp_error( $source ) ) {
 				return $source;
@@ -2870,7 +2874,31 @@ class MPC_ClearVibe_WP_Content {
 			}
 		}
 
-		$filetype = wp_check_filetype( basename( $source ), null );
+		// Validate against the intended file name — downloaded temp files end
+		// in .tmp, so checking basename( $source ) would always fail.
+		$file_name = '' !== $remote_name ? $remote_name : basename( $source );
+		$filetype  = wp_check_filetype_and_ext( $source, $file_name, null );
+
+		if ( empty( $filetype['type'] ) && function_exists( 'wp_get_image_mime' ) ) {
+			// Extensionless or unmapped name: accept real images by content.
+			$real_mime = wp_get_image_mime( $source );
+			if ( is_string( $real_mime ) && in_array( $real_mime, get_allowed_mime_types(), true ) ) {
+				foreach ( wp_get_mime_types() as $exts => $mime ) {
+					if ( $mime === $real_mime ) {
+						$ext       = explode( '|', $exts )[0];
+						$stem      = (string) preg_replace( '|\.[^.]*$|', '', $file_name );
+						$file_name = ( '' !== $stem ? $stem : 'media' ) . '.' . $ext;
+						$filetype  = array(
+							'ext'             => $ext,
+							'type'            => $real_mime,
+							'proper_filename' => $file_name,
+						);
+						break;
+					}
+				}
+			}
+		}
+
 		if ( empty( $filetype['type'] ) ) {
 			if ( $downloaded ) {
 				wp_delete_file( $source );
@@ -2878,11 +2906,15 @@ class MPC_ClearVibe_WP_Content {
 			return new \WP_Error( 'simple_press_mpc_invalid_file_type', __( 'File type is not allowed.', 'mpc-clearvibe-wp' ) );
 		}
 
-		$title = $input['title'] ?? basename( $source );
+		if ( ! empty( $filetype['proper_filename'] ) ) {
+			$file_name = $filetype['proper_filename'];
+		}
+
+		$title = $input['title'] ?? $file_name;
 
 		if ( $downloaded ) {
 			$file_array = array(
-				'name'     => sanitize_file_name( basename( $source ) ),
+				'name'     => sanitize_file_name( $file_name ),
 				'tmp_name' => $source,
 			);
 			$attach_id  = media_handle_sideload( $file_array, 0, sanitize_text_field( $title ) );

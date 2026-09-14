@@ -1318,6 +1318,11 @@ class MPC_ClearVibe_WP_Blocks {
 			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Slug and content are required.', 'mpc-clearvibe-wp' ) );
 		}
 
+		$gate = self::design_gate( $content, $input );
+		if ( is_wp_error( $gate ) ) {
+			return $gate;
+		}
+
 		// Create template as a wp_template custom post type.
 		$post_id = wp_insert_post(
 			array(
@@ -1367,6 +1372,13 @@ class MPC_ClearVibe_WP_Blocks {
 		$post = self::find_template_post( 'wp_template', $id );
 		if ( ! $post ) {
 			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Block template not found.', 'mpc-clearvibe-wp' ) );
+		}
+
+		if ( null !== $content ) {
+			$gate = self::design_gate( (string) $content, $input );
+			if ( is_wp_error( $gate ) ) {
+				return $gate;
+			}
 		}
 
 		$post_data = array(
@@ -1513,6 +1525,11 @@ class MPC_ClearVibe_WP_Blocks {
 			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Slug and content are required.', 'mpc-clearvibe-wp' ) );
 		}
 
+		$gate = self::design_gate( $content, $input );
+		if ( is_wp_error( $gate ) ) {
+			return $gate;
+		}
+
 		$post_id = wp_insert_post(
 			array(
 				'post_title'   => $title ?: $slug,
@@ -1558,6 +1575,13 @@ class MPC_ClearVibe_WP_Blocks {
 			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Template part not found.', 'mpc-clearvibe-wp' ) );
 		}
 
+		if ( null !== $content ) {
+			$gate = self::design_gate( (string) $content, $input );
+			if ( is_wp_error( $gate ) ) {
+				return $gate;
+			}
+		}
+
 		$post_data = array( 'ID' => $post->ID );
 		if ( null !== $content ) {
 			$post_data['post_content'] = $content;
@@ -1575,6 +1599,33 @@ class MPC_ClearVibe_WP_Blocks {
 			'success' => true,
 			'id'      => $id,
 			'message' => __( 'Template part updated.', 'mpc-clearvibe-wp' ),
+		);
+	}
+
+	/**
+	 * Enforce the design-lint gate on template/template-part markup.
+	 *
+	 * Mirrors Content::design_gate() — dirty markup needs an explicit
+	 * design_dirty acknowledgement, same as post content writes.
+	 *
+	 * @param string               $content Block markup.
+	 * @param array<string, mixed> $input   Ability input.
+	 * @return true|\WP_Error
+	 */
+	private static function design_gate( string $content, array $input ) {
+		$warnings = MPC_ClearVibe_WP_Security::design_lint_blocks( $content );
+		if ( empty( $warnings ) ) {
+			return true;
+		}
+
+		if ( ! empty( $input['design_dirty'] ) && '' !== trim( (string) ( $input['design_dirty_reason'] ?? '' ) ) ) {
+			return true;
+		}
+
+		return new \WP_Error(
+			'mpc_clearvibe_wp_design_dirty',
+			__( 'Block markup failed design lint (non-canonical markup, classes that do not match block attrs, inline styles duplicating palette tokens, or repeated spacing signatures). Either fix the markup, or retry with design_dirty=true and design_dirty_reason.', 'mpc-clearvibe-wp' ),
+			array( 'warnings' => $warnings )
 		);
 	}
 

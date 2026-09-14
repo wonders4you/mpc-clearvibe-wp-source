@@ -12,14 +12,14 @@
 			);
 		}
 
-		function syncCategoryUi(section, categoryDisabled) {
-			section.toggleClass("spmc-disabled", categoryDisabled);
-			section.find(".spmc-enable-all-abilities, .spmc-disable-all-abilities").prop("disabled", categoryDisabled);
+		function syncCategoryUi(section, categoryEnabled) {
+			section.toggleClass("spmc-disabled", !categoryEnabled);
+			section.find(".spmc-enable-all-abilities, .spmc-disable-all-abilities").prop("disabled", !categoryEnabled);
 			var btn = section.find(".spmc-toggle-category-btn");
-			if (categoryDisabled) {
-				btn.addClass("button-primary").text(spmcAdmin.enableCategory);
-			} else {
+			if (categoryEnabled) {
 				btn.removeClass("button-primary").text(spmcAdmin.disableCategory);
+			} else {
+				btn.addClass("button-primary").text(spmcAdmin.enableCategory);
 			}
 		}
 
@@ -35,11 +35,16 @@
 			e.preventDefault();
 			var checkboxes = $(".spmc-category-toggle input[type=checkbox]");
 			var allChecked = checkboxes.length === checkboxes.filter(":checked").length;
-			if (!allChecked && spmcAdmin.confirmDisableAll && !window.confirm(spmcAdmin.confirmDisableAll)) {
-				return;
+			if (allChecked) {
+				if (spmcAdmin.confirmDisableAll && !window.confirm(spmcAdmin.confirmDisableAll)) {
+					return;
+				}
+				checkboxes.prop("checked", false).trigger("change");
+				$(this).text(spmcAdmin.enableAllCats);
+			} else {
+				checkboxes.prop("checked", true).trigger("change");
+				$(this).text(spmcAdmin.disableAllCats);
 			}
-			checkboxes.prop("checked", !allChecked).trigger("change");
-			$(this).text(allChecked ? spmcAdmin.disableAllCats : spmcAdmin.enableAllCats);
 		});
 
 		$(".spmc-toggle-category-btn").on("click", function (e) {
@@ -64,6 +69,8 @@
 			updateAbilitiesCount($(this).closest(".spmc-category-section"));
 		});
 
+		var previewAllowed = null;
+
 		function applyAbilityFilter() {
 			var q = $.trim($("#spmc-filter-abilities").val()).toLowerCase();
 			var visibleSections = 0;
@@ -76,24 +83,30 @@
 
 				section.find(".spmc-ability-item").each(function () {
 					var item = $(this);
+					var name = item.data("name") || "";
 					var itemText = (
-						(item.data("name") || "") + " " +
+						name + " " +
 						(item.data("type") || "") + " " +
 						(item.data("label") || "") + " " +
 						(item.data("description") || "")
 					).toLowerCase();
-					var show = !q || catHit || itemText.indexOf(q) !== -1;
+					var matchFilter = !q || catHit || itemText.indexOf(q) !== -1;
+					var matchPreview = previewAllowed === null || previewAllowed.indexOf(name) !== -1;
+					var show = matchFilter && matchPreview;
 					item.toggle(show);
 					if (show) {
 						anyItem = true;
 					}
 				});
 
-				var showSection = !q || catHit || anyItem;
+				var showSection = anyItem || (!q && previewAllowed === null && catHit);
+				if (previewAllowed !== null) {
+					showSection = anyItem;
+				}
 				section.toggle(showSection);
 				if (showSection) {
 					visibleSections += 1;
-					if (q) {
+					if (q || previewAllowed !== null) {
 						section.prop("open", true);
 					} else {
 						section.prop("open", section.data("defaultOpen") === 1);
@@ -101,10 +114,38 @@
 				}
 			});
 
-			$("#spmc-filter-empty").prop("hidden", !q || visibleSections > 0);
+			var empty = (q !== "" || previewAllowed !== null) && visibleSections === 0;
+			$("#spmc-filter-empty").prop("hidden", !empty);
 		}
 
 		$("#spmc-filter-abilities").on("input search", applyAbilityFilter);
+
+		$("#spmc-preview-role").on("change", function () {
+			var role = $(this).val();
+			var banner = $("#spmc-preview-banner");
+			if (!role) {
+				previewAllowed = null;
+				banner.prop("hidden", true).text("");
+				applyAbilityFilter();
+				return;
+			}
+			banner.prop("hidden", false).text(spmcAdmin.previewBanner || "");
+			$.post(spmcAdmin.ajaxUrl, {
+				action: "spmc_preview_role",
+				nonce: spmcAdmin.previewNonce,
+				role: role
+			}, function (resp) {
+				if (resp && resp.success && resp.data && resp.data.allowed) {
+					previewAllowed = resp.data.allowed;
+				} else {
+					previewAllowed = [];
+				}
+				applyAbilityFilter();
+			}, "json").fail(function () {
+				previewAllowed = [];
+				applyAbilityFilter();
+			});
+		});
 
 		var abilitiesForm = $("#spmc-abilities-form");
 		function formSnapshot() {

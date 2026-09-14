@@ -179,7 +179,7 @@ class MPC_ClearVibe_WP_Audit {
 	 */
 	public static function maybe_create_table(): void {
 		$current_version = get_option( self::TABLE_VERSION_OPTION, '0' );
-		if ( version_compare( $current_version, '1.0.0', '>=' ) ) {
+		if ( version_compare( $current_version, '1.1.0', '>=' ) ) {
 			return;
 		}
 
@@ -355,25 +355,34 @@ class MPC_ClearVibe_WP_Audit {
 	 * @return string|null JSON-encoded context or null when empty.
 	 */
 	private static function build_context( $input ): ?string {
-		if ( ! is_array( $input ) || empty( $input ) ) {
-			return null;
-		}
-
 		$context = array();
 
-		// Never persist the confirmation token itself; an approved op id is
-		// tracked separately for forensics.
-		if ( ! empty( $input['confirm_dangerous_action'] )
-			&& is_string( $input['confirm_dangerous_action'] )
-			&& 0 === strpos( $input['confirm_dangerous_action'], 'op_' )
-		) {
-			$context['op_id'] = $input['confirm_dangerous_action'];
+		$uuid = class_exists( 'MPC_ClearVibe_WP_Security' )
+			? MPC_ClearVibe_WP_Security::current_application_password_uuid()
+			: '';
+		if ( '' !== $uuid ) {
+			$context['app_password'] = $uuid;
 		}
-		unset( $input['confirm_dangerous_action'] );
 
-		$context['input'] = class_exists( 'MPC_ClearVibe_WP_Security' )
-			? MPC_ClearVibe_WP_Security::redact_input( $input )
-			: $input;
+		if ( is_array( $input ) && ! empty( $input ) ) {
+			// Never persist the confirmation token itself; an approved op id is
+			// tracked separately for forensics.
+			if ( ! empty( $input['confirm_dangerous_action'] )
+				&& is_string( $input['confirm_dangerous_action'] )
+				&& 0 === strpos( $input['confirm_dangerous_action'], 'op_' )
+			) {
+				$context['op_id'] = $input['confirm_dangerous_action'];
+			}
+			unset( $input['confirm_dangerous_action'] );
+
+			$context['input'] = class_exists( 'MPC_ClearVibe_WP_Security' )
+				? MPC_ClearVibe_WP_Security::redact_input( $input )
+				: $input;
+		}
+
+		if ( empty( $context ) ) {
+			return null;
+		}
 
 		$json = wp_json_encode( $context );
 		return false === $json ? null : $json;

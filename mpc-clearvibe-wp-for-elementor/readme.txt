@@ -16,14 +16,15 @@ Abilities API, making it available to MCP clients.
 
 Requires: MPC-ClearVibe-WP (core plugin) + Elementor (free or Pro).
 
-= Categories and abilities (50 total) =
+= Categories and abilities (52 total) =
 
-= Elementor (15) =
+= Elementor (17) =
 * get-version, get-settings, update-settings
 * list-templates, get-template, create-template, update-template, delete-template
-* get-template-data, update-template-data
+* get-template-data, update-template-data (supports dry_run)
 * export-template, import-template, duplicate-template
 * get-template-type, list-template-types
+* list-backups, restore-backup (rotating 10 backups of _elementor_data)
 
 = Elementor Kit (8) =
 * get-current-kit, get-kit-settings, update-kit-settings

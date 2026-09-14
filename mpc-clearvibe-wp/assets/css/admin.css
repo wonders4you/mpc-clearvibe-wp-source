@@ -216,6 +216,23 @@
 	max-width: 360px;
 }
 
+.spmc-preview-role-label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.spmc-preview-banner {
+	margin: 0 0 16px;
+	padding: 8px 12px;
+	background: #fcf9e8;
+	border: 1px solid #dba617;
+	border-radius: 4px;
+}
+
 .spmc-unsaved {
 	display: inline-block;
 	padding: 4px 10px;
@@ -310,6 +327,27 @@
 .spmc-bot-help ol,
 .spmc-bot-help ul {
 	margin: 8px 0 8px 1.4em;
+}
+
+.spmc-bot-list {
+	margin: 12px 0 20px;
+}
+
+.spmc-bot-list td form {
+	margin: 0;
+}
+
+.spmc-bot-list code {
+	word-break: break-all;
+}
+
+.spmc-bot-access {
+	margin: 0;
+	padding-left: 1.2em;
+}
+
+.spmc-bot-access li {
+	margin: 0 0 4px;
 }
 
 .spmc-category-footer {

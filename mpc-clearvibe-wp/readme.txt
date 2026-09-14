@@ -5,9 +5,9 @@ Author URI: https://wonders4you.com/
 Plugin URI: https://wonders4you.com/
 Tags: mcp, abilities, ai, rest, mcp-adapter, content, users, plugins, claude, cursor, ai-agent
 Requires at least: 6.9
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.7.1
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,17 @@ WordPress core requires HTTPS for application passwords. For local HTTP developm
 This plugin is provided "as is" and "as available", without warranty of any kind, express or implied. The authors, contributors and copyright holders are not liable for any damage, data loss, security incident or service interruption resulting from the use or inability to use this plugin. Use at your own risk. See the GNU General Public License for the full legal warranty disclaimer.
 
 == Changelog ==
+
+= 0.8.0 =
+* For-Breakdance add-on: 48 abilities — new bd-list-nodes (flat node list with paths/labels/classes) and bd-convert-element (whitelisted element conversion with dry-run reports).
+* Breakdance builder tree access extracted into a dedicated repository (data meta, backups, node operations); Elementor `_elementor_data` layer extracted the same way.
+* Safe Breakdance tree writes through the official Breakdance API path, with backups, dry-run and cache regeneration.
+* Shared admin tabs: add-ons register their own sections via the `mpc_clearvibe_wp_admin_tabs` filter.
+* Security: confirmation gate for dangerous abilities now deterministic and re-checked at execution; audit log context redacts application-password UUIDs; backup/restore hardening across add-ons.
+* Fix: abilities with empty-object input schemas (e.g. gp-reset-settings) no longer crash during registration.
+* Fix: content-upload-media handles relative paths and URL sources; Breakdance 3.x constant detection.
+* Docker: dev stack auto-installs mcp-adapter and WPCode Lite; premium plugin drop-in dir `docker/plugin-zips/` (Breakdance etc.); `docker/mcp-call.sh` CLI bridge for calling abilities from the shell.
+* Tests: 604 integration tests, all passing; BreakdanceTest covers tree backups, dry-run and the new abilities.
 
 = 0.7.1 =
 * MCP bots: scoped application passwords — create per-bot passwords with selected abilities (Settings → ClearVibe AI → MCP bots tab).

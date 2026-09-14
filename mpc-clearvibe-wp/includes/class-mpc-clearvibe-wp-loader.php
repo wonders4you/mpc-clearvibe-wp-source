@@ -293,7 +293,7 @@ class MPC_ClearVibe_WP_Loader {
 	 * @param array<string, mixed> $ability Ability args.
 	 * @return array<string, mixed>
 	 */
-	private static function normalize_ability_args( array $ability ): array {
+	public static function normalize_ability_args( array $ability ): array {
 		if ( ! isset( $ability['meta'] ) || ! is_array( $ability['meta'] ) ) {
 			$ability['meta'] = array();
 		}
@@ -529,8 +529,10 @@ class MPC_ClearVibe_WP_Loader {
 			);
 		}
 
+		// Providers may legitimately set `properties` to an empty stdClass
+		// (valid JSON Schema for "no props"); array_merge would TypeError on it.
 		$ability['input_schema']['properties'] = array_merge(
-			$ability['input_schema']['properties'] ?? array(),
+			(array) ( $ability['input_schema']['properties'] ?? array() ),
 			MPC_ClearVibe_WP_Security::confirmation_input_schema_property( $ability_name )
 		);
 
@@ -701,7 +703,8 @@ class MPC_ClearVibe_WP_Loader {
 	 * @return array
 	 */
 	public static function add_addon_security( string $ability_name, array $ability ): array {
-		// Auto-add annotations if not already present.
+		// Expose via MCP like core abilities do, then auto-add annotations.
+		$ability = MPC_ClearVibe_WP_Addon_Security::ensure_mcp_meta( $ability );
 		if ( empty( $ability['meta']['mcp']['annotations'] ) ) {
 			$ability['meta']['mcp']['annotations'] = MPC_ClearVibe_WP_Addon_Security::annotations_for( $ability_name );
 		}

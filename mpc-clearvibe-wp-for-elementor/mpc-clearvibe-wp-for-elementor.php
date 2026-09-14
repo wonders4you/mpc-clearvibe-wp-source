@@ -36,6 +36,7 @@ function mpc_clearvibe_wp_for_elementor_load(): void {
 		return;
 	}
 
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-elem-data-repository.php';
 	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-for-elementor.php';
 	MPC_ClearVibe_WP_For_Elementor::init();
 }

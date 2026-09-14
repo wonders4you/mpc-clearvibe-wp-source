@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Basic product and order abilities.
  */
-class MPC_ClearVibe_WP_For_Woo implements MPC_ClearVibe_WP_Provider {
+class MPC_ClearVibe_WP_For_Woo {
 
 	/**
 	 * Category slug.

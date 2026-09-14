@@ -1386,7 +1386,19 @@ class MPC_ClearVibe_WP_Security {
 			return new \WP_Error( 'simple_press_mpc_uploads_missing', __( 'Uploads directory is not available.', 'mpc-clearvibe-wp' ) );
 		}
 
+		$path = trim( $path );
 		$real = realpath( $path );
+
+		if ( ! self::is_absolute_filesystem_path( $path ) ) {
+			// realpath() resolves relative input against the process cwd
+			// (web root / wp-admin), which is almost never inside uploads.
+			// Prefer interpreting it as relative to the uploads dir.
+			$under_uploads = realpath( trailingslashit( $base ) . $path );
+			if ( false !== $under_uploads ) {
+				$real = $under_uploads;
+			}
+		}
+
 		if ( false === $real || ! is_file( $real ) ) {
 			return new \WP_Error( 'simple_press_mpc_file_not_found', __( 'File not found.', 'mpc-clearvibe-wp' ) );
 		}
@@ -1401,6 +1413,18 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		return $real;
+	}
+
+	/**
+	 * Whether a path is absolute on Unix or Windows.
+	 *
+	 * @param string $path File path.
+	 * @return bool
+	 */
+	private static function is_absolute_filesystem_path( string $path ): bool {
+		return str_starts_with( $path, '/' )
+			|| str_starts_with( $path, '\\' )
+			|| 1 === preg_match( '/^[A-Za-z]:[\\\\\/]/', $path );
 	}
 
 	/**
@@ -2230,6 +2254,17 @@ class MPC_ClearVibe_WP_Security {
 			return true;
 		}
 
+		// The dangerous list is filterable — consult it again at execution time
+		// so removing a name after registration still bypasses the gate. The
+		// wrapper itself is added at registration time, which is one-shot and
+		// lazy, so the wrap decision cannot rely on the live list alone.
+		if ( ! self::is_dangerous_ability( $ability_name ) ) {
+			return true;
+		}
+		if ( function_exists( 'apply_filters' ) && apply_filters( 'mpc_clearvibe_wp_bypass_dangerous_confirmation', false, $ability_name ) ) {
+			return true;
+		}
+
 		$input         = is_array( $input ) ? $input : array();
 		$token         = isset( $input['confirm_dangerous_action'] ) ? (string) $input['confirm_dangerous_action'] : '';
 		$has_approvals = class_exists( 'MPC_ClearVibe_WP_Approvals' );
@@ -2477,7 +2512,234 @@ class MPC_ClearVibe_WP_Security {
 			}
 		}
 
+		$serialization = self::serialization_lint( $content );
+		if ( null !== $serialization ) {
+			$warnings[] = $serialization;
+		}
+
+		foreach ( self::block_markup_lint( $content ) as $w ) {
+			$warnings[] = $w;
+		}
+
 		return $warnings;
+	}
+
+	/**
+	 * Editor-visible markup checks the PHP serializer cannot catch.
+	 *
+	 * serialize_block() re-emits stored innerHTML verbatim — a block's save()
+	 * output only exists in JS — so attr/markup mismatches (the "Attempt
+	 * recovery" class of bugs) need explicit rules. Covers the failure modes
+	 * observed in production: wrong/missing has-* classes on buttons, missing
+	 * has-alpha-channel-opacity on colored separators, missing flex-basis on
+	 * sized columns, duplicated style properties and class names.
+	 *
+	 * @param string $content Block markup.
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	public static function block_markup_lint( string $content ): array {
+		$warnings = array();
+		foreach ( parse_blocks( $content ) as $block ) {
+			self::block_markup_lint_walk( $block, $warnings );
+		}
+		return $warnings;
+	}
+
+	/**
+	 * Recursively check one parsed block's innerHTML against its attrs.
+	 *
+	 * @param array<string, mixed>                          $block    Parsed block.
+	 * @param array<int, array{code: string, message: string}> $warnings Accumulator.
+	 * @return void
+	 */
+	private static function block_markup_lint_walk( array $block, array &$warnings ): void {
+		$name  = (string) ( $block['blockName'] ?? '' );
+		$html  = (string) ( $block['innerHTML'] ?? '' );
+		$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+
+		if ( preg_match_all( '/\sstyle="([^"]*)"/i', $html, $sm ) ) {
+			foreach ( $sm[1] as $style ) {
+				$props = array();
+				foreach ( explode( ';', (string) $style ) as $decl ) {
+					$prop = strtolower( trim( (string) ( strstr( $decl, ':', true ) ?: '' ) ) );
+					if ( '' !== $prop ) {
+						$props[ $prop ] = ( $props[ $prop ] ?? 0 ) + 1;
+					}
+				}
+				$dups = array_keys( array_filter( $props, fn( int $c ): bool => $c > 1 ) );
+				if ( $dups ) {
+					$warnings[] = array(
+						'code'    => 'duplicate_style_property',
+						'message' => sprintf(
+							/* translators: 1: block name, 2: comma-separated CSS properties */
+							__( 'Block "%1$s" repeats inline style properties: %2$s. The editor will flag this block for recovery.', 'mpc-clearvibe-wp' ),
+							$name,
+							implode( ', ', $dups )
+						),
+					);
+				}
+			}
+		}
+
+		if ( preg_match_all( '/\sclass="([^"]*)"/i', $html, $cm ) ) {
+			foreach ( $cm[1] as $classes ) {
+				$list  = preg_split( '/\s+/', trim( (string) $classes ) ) ?: array();
+				$dups  = array_keys( array_filter( array_count_values( $list ), fn( int $c ): bool => $c > 1 ) );
+				if ( $dups ) {
+					$warnings[] = array(
+						'code'    => 'duplicate_class_name',
+						'message' => sprintf(
+							/* translators: 1: block name, 2: comma-separated class names */
+							__( 'Block "%1$s" repeats class names: %2$s.', 'mpc-clearvibe-wp' ),
+							$name,
+							implode( ', ', $dups )
+						),
+					);
+				}
+			}
+		}
+
+		if ( 'core/button' === $name && preg_match( '/<a[^>]*\sclass="([^"]*)"/i', $html, $am ) ) {
+			$expected  = array( 'wp-block-button__link' );
+			$style     = isset( $attrs['style'] ) && is_array( $attrs['style'] ) ? $attrs['style'] : array();
+			$has_text  = isset( $attrs['textColor'] ) || isset( $style['color']['text'] );
+			$has_bg    = isset( $attrs['backgroundColor'] ) || isset( $style['color']['background'] );
+			if ( isset( $attrs['textColor'] ) ) {
+				$expected[] = 'has-' . sanitize_key( (string) $attrs['textColor'] ) . '-color';
+			}
+			if ( isset( $attrs['backgroundColor'] ) ) {
+				$expected[] = 'has-' . sanitize_key( (string) $attrs['backgroundColor'] ) . '-background-color';
+			}
+			if ( $has_text ) {
+				$expected[] = 'has-text-color';
+			}
+			if ( $has_bg ) {
+				$expected[] = 'has-background';
+			}
+			if ( isset( $attrs['fontSize'] ) || isset( $attrs['style']['typography']['fontSize'] ) ) {
+				$expected[] = 'has-custom-font-size';
+			}
+			// Note: width attr puts has-custom-width on the wrapper div, not the link.
+			$expected[] = 'wp-element-button';
+
+			$actual = preg_split( '/\s+/', trim( (string) $am[1] ) ) ?: array();
+			if ( $actual !== $expected ) {
+				$warnings[] = array(
+					'code'    => 'button_link_class_mismatch',
+					'message' => sprintf(
+						/* translators: 1: expected class list, 2: actual class list */
+						__( 'core/button link classes are not what save() would emit. Expected "%1$s", saw "%2$s".', 'mpc-clearvibe-wp' ),
+						implode( ' ', $expected ),
+						implode( ' ', $actual )
+					),
+				);
+			}
+		}
+
+		if ( 'core/separator' === $name
+			&& ( isset( $attrs['backgroundColor'] ) || isset( $attrs['textColor'] ) || isset( $attrs['style']['color'] ) )
+			&& false === strpos( $html, 'has-alpha-channel-opacity' )
+		) {
+			$warnings[] = array(
+				'code'    => 'separator_missing_alpha_channel',
+				'message' => __( 'core/separator with color attrs must carry has-alpha-channel-opacity — the editor adds it unconditionally.', 'mpc-clearvibe-wp' ),
+			);
+		}
+
+		if ( 'core/column' === $name && isset( $attrs['width'] ) && false === strpos( $html, 'flex-basis' ) ) {
+			$warnings[] = array(
+				'code'    => 'column_missing_flex_basis',
+				'message' => sprintf(
+					/* translators: %s: column width value */
+					__( 'core/column has width="%s" but its div lacks style="flex-basis:..." — save() would emit it.', 'mpc-clearvibe-wp' ),
+					(string) $attrs['width']
+				),
+			);
+		}
+
+		foreach ( (array) ( $block['innerBlocks'] ?? array() ) as $inner ) {
+			self::block_markup_lint_walk( $inner, $warnings );
+		}
+	}
+
+	/**
+	 * Check whether block markup is in canonical serialized form — the same
+	 * invariant the editor checks when it reports "This block contains
+	 * unexpected or invalid content" / "Attempt recovery".
+	 *
+	 * Re-serializes the parsed block tree and compares after normalizing
+	 * comment-attribute JSON and serializer-generated whitespace. Catches
+	 * wrong has-* class sets/order, missing has-alpha-channel-opacity,
+	 * missing flex-basis on sized columns, duplicated inline styles, etc.
+	 *
+	 * @param string $content Block markup.
+	 * @return array{code: string, message: string}|null Warning or null when canonical.
+	 */
+	public static function serialization_lint( string $content ): ?array {
+		$canonical = serialize_blocks( parse_blocks( $content ) );
+		$norm_in   = self::normalize_block_markup( $content );
+		$norm_out  = self::normalize_block_markup( $canonical );
+
+		if ( $norm_in === $norm_out ) {
+			return null;
+		}
+
+		return array(
+			'code'    => 'non_canonical_markup',
+			'message' => sprintf(
+				/* translators: %s: block name nearest to the first divergence */
+				__( 'Block markup is not in canonical serialized form — the editor would flag it for recovery. First divergence near block "%s". Rebuild content via parse_blocks/serialize_blocks instead of editing raw markup.', 'mpc-clearvibe-wp' ),
+				self::first_diverging_block( $norm_in, $norm_out )
+			),
+		);
+	}
+
+	/**
+	 * Normalize block markup so that only editor-visible differences remain.
+	 *
+	 * The editor validates the generated HTML, not the JSON formatting inside
+	 * block comments — so comment attributes are re-encoded canonically and
+	 * whitespace between block delimiters (which the serializer generates)
+	 * is collapsed.
+	 *
+	 * @param string $markup Block markup.
+	 * @return string
+	 */
+	private static function normalize_block_markup( string $markup ): string {
+		$markup = str_replace( array( "\r\n", "\r" ), "\n", trim( $markup ) );
+
+		$markup = preg_replace_callback(
+			'/<!--\s+(\/)?wp:([a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+)(\s+(\{.*\}))?\s*(\/)?\s*-->/s',
+			function ( array $m ): string {
+				$close = $m[1] ?? '';
+				$attrs = isset( $m[4] ) ? json_decode( $m[4], true ) : null;
+				$json  = is_array( $attrs ) ? ' ' . wp_json_encode( $attrs ) : ( isset( $m[4] ) ? ' ' . $m[4] : '' );
+				$void  = isset( $m[5] ) && '' !== $m[5] ? ' /' : '';
+				return '<!-- ' . $close . 'wp:' . $m[2] . $json . $void . ' -->';
+			},
+			$markup
+		);
+
+		return (string) preg_replace( '/(?<=-->)\s+(?=<!--)/', '', (string) $markup );
+	}
+
+	/**
+	 * Find the block name nearest to the first byte difference.
+	 *
+	 * @param string $a Normalized input markup.
+	 * @param string $b Normalized canonical markup.
+	 * @return string
+	 */
+	private static function first_diverging_block( string $a, string $b ): string {
+		$len = min( strlen( $a ), strlen( $b ) );
+		$i   = 0;
+		while ( $i < $len && $a[ $i ] === $b[ $i ] ) {
+			++$i;
+		}
+		if ( preg_match_all( '/wp:([a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+)/', substr( $a, 0, $i ), $m ) ) {
+			return (string) end( $m[1] );
+		}
+		return 'unknown';
 	}
 
 	/**

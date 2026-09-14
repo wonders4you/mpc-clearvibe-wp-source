@@ -35,6 +35,31 @@ class MPC_ClearVibe_WP_Addon_Security {
 			return;
 		}
 
+		// Apply the same registration-time gates the loader applies to
+		// provider-supplied definitions. A disabled ability (or one in a
+		// disabled category) keeps its permission_callback but execute
+		// returns a "enable in ClearVibe AI panel" error instead of running.
+		if ( class_exists( 'MPC_ClearVibe_WP_Loader' ) ) {
+			$category          = (string) ( $args['category'] ?? '' );
+			$ability_disabled  = in_array( $name, MPC_ClearVibe_WP_Loader::get_disabled_abilities(), true );
+			$category_disabled = in_array( $category, MPC_ClearVibe_WP_Loader::get_disabled_categories(), true );
+
+			if ( $ability_disabled || $category_disabled ) {
+				$args['execute_callback'] = MPC_ClearVibe_WP_Loader::make_disabled_execute_callback( $name, $category, $ability_disabled, $category_disabled );
+				$args['input_schema']     = MPC_ClearVibe_WP_Loader::disabled_ability_input_schema();
+			} else {
+				if ( class_exists( 'MPC_ClearVibe_WP_Security' ) && MPC_ClearVibe_WP_Security::is_code_write_ability( $name ) ) {
+					$args = MPC_ClearVibe_WP_Loader::add_code_write_gate_to_ability( $name, $args );
+				}
+				if ( class_exists( 'MPC_ClearVibe_WP_Jobs' ) && MPC_ClearVibe_WP_Jobs::supports_async( $name ) ) {
+					$args = MPC_ClearVibe_WP_Loader::add_async_to_ability( $name, $args );
+				}
+				if ( class_exists( 'MPC_ClearVibe_WP_Security' ) && MPC_ClearVibe_WP_Security::is_dangerous_ability( $name ) ) {
+					$args = MPC_ClearVibe_WP_Loader::add_confirmation_to_ability( $name, $args );
+				}
+			}
+		}
+
 		// Normalize null input for abilities with no required properties.
 		if (
 			isset( $args['input_schema'] ) &&
@@ -65,12 +90,52 @@ class MPC_ClearVibe_WP_Addon_Security {
 			};
 		}
 
-		// Auto-add annotations if not already present.
+		// Expose via MCP like core abilities do, then auto-add annotations.
+		$args = self::ensure_mcp_meta( $args );
 		if ( empty( $args['meta']['mcp']['annotations'] ) ) {
 			$args['meta']['mcp']['annotations'] = self::annotations_for( $name );
 		}
 
+		// Wrap execute callback with ability-level timing capture.
+		if ( class_exists( 'MPC_ClearVibe_WP_Observability' ) && isset( $args['execute_callback'] ) && is_callable( $args['execute_callback'] ) ) {
+			$args['execute_callback'] = MPC_ClearVibe_WP_Observability::wrap_ability_timing_callback( $name, $args['execute_callback'] );
+		}
+
+		if ( class_exists( 'MPC_ClearVibe_WP_Loader' ) ) {
+			$args = MPC_ClearVibe_WP_Loader::normalize_ability_args( $args );
+		}
+
 		wp_register_ability( $name, $args );
+	}
+
+	/**
+	 * Fill the meta keys the MCP Adapter requires to expose an ability.
+	 *
+	 * Core providers set public/show_in_rest/mcp.type on every ability;
+	 * add-on reg() helpers did not, which made their abilities register
+	 * but get rejected by the adapter with "not exposed via MCP".
+	 * Existing keys are never overwritten.
+	 *
+	 * @param array $args Ability definition.
+	 * @return array
+	 */
+	public static function ensure_mcp_meta( array $args ): array {
+		if ( ! isset( $args['meta'] ) || ! is_array( $args['meta'] ) ) {
+			$args['meta'] = array();
+		}
+		if ( ! isset( $args['meta']['public'] ) ) {
+			$args['meta']['public'] = true;
+		}
+		if ( ! isset( $args['meta']['show_in_rest'] ) ) {
+			$args['meta']['show_in_rest'] = true;
+		}
+		if ( ! isset( $args['meta']['mcp'] ) || ! is_array( $args['meta']['mcp'] ) ) {
+			$args['meta']['mcp'] = array();
+		}
+		if ( empty( $args['meta']['mcp']['type'] ) ) {
+			$args['meta']['mcp']['type'] = 'tool';
+		}
+		return $args;
 	}
 
 	/**

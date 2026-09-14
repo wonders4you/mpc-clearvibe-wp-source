@@ -20,11 +20,61 @@ class MPC_ClearVibe_WP_For_ACF {
 	const CATEGORY_OPTIONS = 'acf-options';
 
 	/**
+	 * Backup option for ACF field groups (rotating 10).
+	 */
+	const BACKUP_OPTION = '_mpc_acf_field_group_backups';
+	const MAX_BACKUPS   = 10;
+
+	/**
 	 * Initialize hooks.
 	 */
 	public static function init(): void {
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
+		add_filter( 'mpc_clearvibe_wp_provider_groups', array( __CLASS__, 'register_provider' ) );
+	}
+
+	/**
+	 * Add this class to the ClearVibe loader via filter (declarative, no
+	 * side-effect mutation of MPC_ClearVibe_WP_Loader::$groups).
+	 *
+	 * @param array<int, class-string> $groups Provider classes.
+	 * @return array<int, class-string>
+	 */
+	public static function register_provider( array $groups ): array {
+		$groups[] = __CLASS__;
+		return $groups;
+	}
+
+	/**
+	 * Snapshot an ACF field group + its fields before a destructive write.
+	 * Stored in a rotating option (max 10).
+	 *
+	 * @param array $group Field group array from acf_get_field_group().
+	 * @return int Backup timestamp (0 on failure).
+	 */
+	private static function backup_field_group( array $group ): int {
+		$fields = function_exists( 'acf_get_fields' ) ? acf_get_fields( $group ) : array();
+		$snapshot = array(
+			'group'  => $group,
+			'fields' => $fields,
+		);
+		$ts = time();
+		$backups = get_option( self::BACKUP_OPTION, array() );
+		$backups = is_array( $backups ) ? $backups : array();
+		$backups[] = array(
+			'ts'   => $ts,
+			'key'  => $group['key'] ?? '',
+			'data' => wp_slash( wp_json_encode( $snapshot ) ),
+		);
+		// Rotate: keep newest 10.
+		$count = count( $backups );
+		while ( $count > self::MAX_BACKUPS ) {
+			array_shift( $backups );
+			$count--;
+		}
+		update_option( self::BACKUP_OPTION, $backups );
+		return $ts;
 	}
 
 	/**
@@ -115,17 +165,6 @@ class MPC_ClearVibe_WP_For_ACF {
 	}
 
 	/**
-	 * Register with loader.
-	 */
-	private static function register_with_loader(): void {
-		if ( class_exists( 'MPC_ClearVibe_WP_Loader' ) ) {
-			if ( ! in_array( __CLASS__, MPC_ClearVibe_WP_Loader::$groups, true ) ) {
-				MPC_ClearVibe_WP_Loader::$groups[] = __CLASS__;
-			}
-		}
-	}
-
-	/**
 	 * Register all abilities.
 	 */
 	public static function register_abilities(): void {
@@ -156,9 +195,9 @@ class MPC_ClearVibe_WP_For_ACF {
 		self::reg( $p . 'delete-post-value', 'Delete ACF post value', 'Deletes a field value for a post.', self::CATEGORY_VALUES, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'delete_post_value' ) );
 		self::reg( $p . 'get-all-post-values', 'Get all ACF post values', 'Gets all ACF field values for a post.', self::CATEGORY_VALUES, array( 'post_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_all_post_values' ) );
 		self::reg( $p . 'get-user-value', 'Get ACF user value', 'Gets a field value for a user.', self::CATEGORY_VALUES, array( 'user_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_user_value' ) );
-		self::reg( $p . 'update-user-value', 'Update ACF user value', 'Updates a field value for a user.', self::CATEGORY_VALUES, array( 'user_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_user_value' ) );
+		self::reg( $p . 'update-user-value', 'Update ACF user value', 'Updates a field value for a user.', self::CATEGORY_VALUES, array( 'user_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_user_value' ), 'edit_users' );
 		self::reg( $p . 'get-term-value', 'Get ACF term value', 'Gets a field value for a term.', self::CATEGORY_VALUES, array( 'term_id' => array( 'type' => 'integer', 'required' => true ), 'taxonomy' => array( 'type' => 'string' ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_term_value' ) );
-		self::reg( $p . 'update-term-value', 'Update ACF term value', 'Updates a field value for a term.', self::CATEGORY_VALUES, array( 'term_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_term_value' ) );
+		self::reg( $p . 'update-term-value', 'Update ACF term value', 'Updates a field value for a term.', self::CATEGORY_VALUES, array( 'term_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_term_value' ), 'manage_categories' );
 		self::reg( $p . 'get-attachment-value', 'Get ACF attachment value', 'Gets a field value for an attachment.', self::CATEGORY_VALUES, array( 'attachment_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_attachment_value' ) );
 		self::reg( $p . 'update-attachment-value', 'Update ACF attachment value', 'Updates a field value for an attachment.', self::CATEGORY_VALUES, array( 'attachment_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_attachment_value' ) );
 
@@ -169,8 +208,6 @@ class MPC_ClearVibe_WP_For_ACF {
 		self::reg( $p . 'get-options-value', 'Get ACF options page value', 'Gets a field value from an options page.', self::CATEGORY_OPTIONS, array( 'option_name' => array( 'type' => 'string', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_options_value' ) );
 		self::reg( $p . 'update-options-value', 'Update ACF options page value', 'Updates a field value on an options page.', self::CATEGORY_OPTIONS, array( 'option_name' => array( 'type' => 'string', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_options_value' ), 'manage_options' );
 		self::reg( $p . 'delete-options-value', 'Delete ACF options page value', 'Deletes a field value from an options page.', self::CATEGORY_OPTIONS, array( 'option_name' => array( 'type' => 'string', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'delete_options_value' ), 'manage_options' );
-
-		self::register_with_loader();
 	}
 
 	// ═══════════════════════════════════════════════════════════
@@ -235,6 +272,14 @@ class MPC_ClearVibe_WP_For_ACF {
 		if ( ! is_array( $data ) ) { return array( 'error' => 'Invalid JSON.' ); }
 		$imported = array();
 		foreach ( $data as $group ) {
+			// Back up existing field group with the same key before overwriting.
+			$key = $group['key'] ?? '';
+			if ( $key && function_exists( 'acf_get_field_group' ) ) {
+				$existing = acf_get_field_group( $key );
+				if ( $existing ) {
+					self::backup_field_group( $existing );
+				}
+			}
 			$result = acf_import_field_group( $group );
 			if ( $result ) { $imported[] = $result['key'] ?? ''; }
 		}
@@ -317,6 +362,8 @@ class MPC_ClearVibe_WP_For_ACF {
 		}
 		$group = acf_get_field_group( (int) $input['id'] );
 		if ( ! $group ) { return array( 'error' => 'Field group not found.' ); }
+		// Back up the existing field group before updating.
+		self::backup_field_group( $group );
 		foreach ( array( 'title','location','menu_order','position','style','label_placement','instruction_placement' ) as $k ) {
 			if ( isset( $input[ $k ] ) ) { $group[ $k ] = $input[ $k ]; }
 		}

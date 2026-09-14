@@ -35,6 +35,12 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 	const CATEGORY_AUDIT        = 'generatepress-audit';
 	const CATEGORY_THEME_MODS   = 'generatepress-theme-mods';
 
+	/**
+	 * Backup option for GP settings (rotating 10).
+	 */
+	const BACKUP_OPTION = '_mpc_gp_settings_backups';
+	const MAX_BACKUPS   = 10;
+
 	const OPTION_KEYS = array(
 		'generate_settings',
 		'generate_blog_settings',
@@ -89,6 +95,81 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 	public static function init(): void {
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
+		add_filter( 'mpc_clearvibe_wp_provider_groups', array( __CLASS__, 'register_provider' ) );
+		add_filter( 'mpc_clearvibe_wp_dangerous_abilities', array( __CLASS__, 'register_dangerous_abilities' ) );
+	}
+
+	/**
+	 * Add this class to the ClearVibe loader via filter (declarative, no
+	 * side-effect mutation of MPC_ClearVibe_WP_Loader::$groups).
+	 *
+	 * @param array<int, class-string> $groups Provider classes.
+	 * @return array<int, class-string>
+	 */
+	public static function register_provider( array $groups ): array {
+		$groups[] = __CLASS__;
+		return $groups;
+	}
+
+	/**
+	 * Mark abilities that can execute PHP or overwrite all settings as
+	 * dangerous — every call requires confirm_dangerous_action.
+	 *
+	 * @param array<int, string> $abilities Dangerous ability names.
+	 * @return array<int, string>
+	 */
+	public static function register_dangerous_abilities( array $abilities ): array {
+		$abilities[] = 'mpc-clearvibe-wp/gp-create-hook-element';
+		$abilities[] = 'mpc-clearvibe-wp/gp-update-hook-element';
+		$abilities[] = 'mpc-clearvibe-wp/gp-import-settings';
+		$abilities[] = 'mpc-clearvibe-wp/gp-reset-settings';
+		return $abilities;
+	}
+
+	/**
+	 * Snapshot current GP option values before a destructive import/reset.
+	 * Stored in a rotating option (max 10).
+	 *
+	 * @return int Backup timestamp.
+	 */
+	private static function backup_gp_settings(): int {
+		$snapshot = array();
+		foreach ( self::OPTION_KEYS as $key ) {
+			$v = get_option( $key, null );
+			if ( null !== $v ) { $snapshot[ $key ] = $v; }
+		}
+		$ts = time();
+		$backups = get_option( self::BACKUP_OPTION, array() );
+		$backups = is_array( $backups ) ? $backups : array();
+		$backups[] = array(
+			'ts'   => $ts,
+			'data' => wp_slash( wp_json_encode( $snapshot ) ),
+		);
+		$count = count( $backups );
+		while ( $count > self::MAX_BACKUPS ) {
+			array_shift( $backups );
+			$count--;
+		}
+		update_option( self::BACKUP_OPTION, $backups );
+		return $ts;
+	}
+
+	/**
+	 * Verify the post exists and the current user can edit it.
+	 * Returns WP_Post on success, error array on failure.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return \WP_Post|array{error: string}
+	 */
+	private static function check_post_access( int $post_id ) {
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return array( 'error' => 'Post not found.' );
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return array( 'error' => 'You do not have permission to edit this post.' );
+		}
+		return $post;
 	}
 
 	/**
@@ -310,8 +391,10 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 	 */
 	protected static function update_element( string $type, array $input ): array {
 		if ( empty( $input['id'] ) ) { return array( 'error' => 'id is required' ); }
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || 'gp_elements' !== $post->post_type ) { return array( 'error' => 'Element not found' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( 'gp_elements' !== $post->post_type ) { return array( 'error' => 'Element not found' ); }
 
 		$ud = array( 'ID' => $post->ID );
 		if ( isset( $input['title'] ) ) { $ud['post_title'] = $input['title']; }
@@ -358,8 +441,8 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 		self::reg( $p . 'get-copyright', 'Get copyright text', 'Returns the GeneratePress copyright text.', self::CATEGORY, array(), array( __CLASS__, 'get_copyright' ) );
 		self::reg( $p . 'update-copyright', 'Update copyright text', 'Updates the GeneratePress copyright text.', self::CATEGORY, array( 'copyright' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'update_copyright' ) );
 		self::reg( $p . 'export-settings', 'Export GeneratePress settings', 'Exports all GP settings as JSON.', self::CATEGORY, array(), array( __CLASS__, 'export_settings' ) );
-		self::reg( $p . 'import-settings', 'Import GeneratePress settings', 'Imports GP settings from JSON.', self::CATEGORY, array( 'json' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'import_settings' ) );
-		self::reg( $p . 'reset-settings', 'Reset GeneratePress settings', 'Resets main settings to defaults.', self::CATEGORY, array(), array( __CLASS__, 'reset_settings' ) );
+		self::reg( $p . 'import-settings', 'Import GeneratePress settings', 'Imports GP settings from JSON. Overwrites all matching options — dangerous, requires confirmation.', self::CATEGORY, array( 'json' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'import_settings' ), 'manage_options' );
+		self::reg( $p . 'reset-settings', 'Reset GeneratePress settings', 'Resets main settings to defaults. Dangerous — requires confirmation.', self::CATEGORY, array(), array( __CLASS__, 'reset_settings' ), 'manage_options' );
 		self::reg( $p . 'get-defaults', 'Get GeneratePress defaults', 'Returns default settings.', self::CATEGORY, array(), array( __CLASS__, 'get_defaults' ) );
 		self::reg( $p . 'get-theme-info', 'Get GeneratePress theme info', 'Returns GP version, GP Premium version, active modules.', self::CATEGORY, array(), array( __CLASS__, 'get_theme_info' ) );
 		self::reg( $p . 'list-modules', 'List GP Premium modules', 'Lists all GP Premium modules and status.', self::CATEGORY, array(), array( __CLASS__, 'list_modules' ) );
@@ -397,8 +480,8 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 		// ─── Elements (15) ─────────────────────────────────────
 		self::reg( $p . 'list-elements', 'List GP elements', 'Lists GP Elements. Optional type filter.', self::CATEGORY_ELEMENTS, array( 'type' => array( 'type' => 'string' ), 'per_page' => array( 'type' => 'integer' ), 'page' => array( 'type' => 'integer' ) ), array( __CLASS__, 'list_elements' ) );
 		self::reg( $p . 'get-element', 'Get GP element', 'Gets a single GP Element by ID.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_element' ) );
-		self::reg( $p . 'create-hook-element', 'Create GP Hook element', 'Creates a Hook Element.', self::CATEGORY_ELEMENTS, array( 'title' => array( 'type' => 'string', 'required' => true ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'hook' => array( 'type' => 'string' ), 'priority' => array( 'type' => 'integer' ), 'execute_php' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'create_hook_element' ) );
-		self::reg( $p . 'update-hook-element', 'Update GP Hook element', 'Updates a Hook Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'hook' => array( 'type' => 'string' ), 'priority' => array( 'type' => 'integer' ), 'execute_php' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'update_hook_element' ) );
+		self::reg( $p . 'create-hook-element', 'Create GP Hook element', 'Creates a Hook Element. When execute_php is true, the content is executed as PHP by GeneratePress — this is a dangerous operation requiring confirmation.', self::CATEGORY_ELEMENTS, array( 'title' => array( 'type' => 'string', 'required' => true ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'hook' => array( 'type' => 'string' ), 'priority' => array( 'type' => 'integer' ), 'execute_php' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'create_hook_element' ), 'manage_options' );
+		self::reg( $p . 'update-hook-element', 'Update GP Hook element', 'Updates a Hook Element. When execute_php is true, the content is executed as PHP by GeneratePress — this is a dangerous operation requiring confirmation.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'hook' => array( 'type' => 'string' ), 'priority' => array( 'type' => 'integer' ), 'execute_php' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'update_hook_element' ), 'manage_options' );
 		self::reg( $p . 'create-layout-element', 'Create GP Layout element', 'Creates a Layout Element.', self::CATEGORY_ELEMENTS, array( 'title' => array( 'type' => 'string', 'required' => true ), 'content_layout' => array( 'type' => 'string' ), 'sidebar_layout' => array( 'type' => 'string' ), 'footer_layout' => array( 'type' => 'string' ), 'header_layout' => array( 'type' => 'string' ), 'disable_title' => array( 'type' => 'boolean' ), 'disable_elements' => array( 'type' => 'array' ) ), array( __CLASS__, 'create_layout_element' ) );
 		self::reg( $p . 'update-layout-element', 'Update GP Layout element', 'Updates a Layout Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content_layout' => array( 'type' => 'string' ), 'sidebar_layout' => array( 'type' => 'string' ), 'footer_layout' => array( 'type' => 'string' ), 'header_layout' => array( 'type' => 'string' ), 'disable_title' => array( 'type' => 'boolean' ), 'disable_elements' => array( 'type' => 'array' ) ), array( __CLASS__, 'update_layout_element' ) );
 		self::reg( $p . 'create-header-element', 'Create GP Header element', 'Creates a Header Element (page hero).', self::CATEGORY_ELEMENTS, array( 'title' => array( 'type' => 'string', 'required' => true ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'image_id' => array( 'type' => 'integer' ), 'background_color' => array( 'type' => 'string' ), 'text_color' => array( 'type' => 'string' ), 'link_color' => array( 'type' => 'string' ), 'padding' => array( 'type' => 'string' ), 'parallax' => array( 'type' => 'boolean' ), 'full_screen' => array( 'type' => 'boolean' ), 'vertical_center' => array( 'type' => 'boolean' ), 'min_height' => array( 'type' => 'integer' ) ), array( __CLASS__, 'create_header_element' ) );
@@ -497,14 +580,13 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 		self::reg( $p . 'list-control-surface', 'List GP control surface', 'Lists available GeneratePress control surfaces (modules and their settings pages).', self::CATEGORY_THEME_MODS, array(), array( __CLASS__, 'list_control_surface' ) );
 		self::reg( $p . 'list-module-settings', 'List GP module settings', 'Lists all settings for a specific GP Premium module.', self::CATEGORY_THEME_MODS, array( 'module' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'list_module_settings' ) );
 
-		// Register with loader.
-		self::register_with_loader();
+		// Register with loader via filter (added in init()).
 	}
 
 	/**
 	 * Helper: register a single ability.
 	 */
-	protected static function reg( string $name, string $label, string $description, string $category, array $input_props, callable $callback ): void {
+	protected static function reg( string $name, string $label, string $description, string $category, array $input_props, callable $callback, string $cap = 'edit_theme_options' ): void {
 		$schema = array( 'type' => 'object', 'properties' => array() );
 		$required = array();
 		foreach ( $input_props as $key => $args ) {
@@ -523,23 +605,11 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 			'label'               => __( $label, 'mpc-clearvibe-wp-for-generatepress' ),
 			'description'         => __( $description, 'mpc-clearvibe-wp-for-generatepress' ),
 			'category'            => $category,
-			'permission_callback' => self::cap( 'edit_theme_options' ),
+			'permission_callback' => self::cap( $cap ),
 			'input_schema'        => $schema,
 			'output_schema'       => array( 'type' => 'object' ),
 			'execute_callback'    => $callback,
 		) );
-	}
-
-	/**
-	 * Register this provider with the core loader.
-	 */
-	private static function register_with_loader(): void {
-		if ( class_exists( 'MPC_ClearVibe_WP_Loader' ) ) {
-			$groups = MPC_ClearVibe_WP_Loader::$groups;
-			if ( ! in_array( __CLASS__, $groups, true ) ) {
-				MPC_ClearVibe_WP_Loader::$groups[] = __CLASS__;
-			}
-		}
 	}
 
 	// ═══════════════════════════════════════════════════════════
@@ -561,8 +631,9 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 
 	public static function update_copyright( array $input ): array {
 		if ( ! isset( $input['copyright'] ) ) { return array( 'error' => 'copyright is required' ); }
-		update_option( 'generate_copyright', $input['copyright'] );
-		return array( 'copyright' => $input['copyright'], 'updated' => true );
+		$clean = wp_kses_post( (string) $input['copyright'] );
+		update_option( 'generate_copyright', $clean );
+		return array( 'copyright' => $clean, 'updated' => true );
 	}
 
 	public static function export_settings( array $input ): array {
@@ -578,15 +649,18 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 		if ( empty( $input['json'] ) ) { return array( 'error' => 'json is required' ); }
 		$data = json_decode( $input['json'], true );
 		if ( ! is_array( $data ) ) { return array( 'error' => 'Invalid JSON' ); }
+		// Back up current settings before overwriting.
+		$backup_ts = self::backup_gp_settings();
 		$imported = array();
 		foreach ( $data as $key => $value ) {
 			if ( in_array( $key, self::OPTION_KEYS, true ) ) { update_option( $key, $value ); $imported[] = $key; }
 		}
-		return array( 'imported' => $imported, 'count' => count( $imported ) );
+		return array( 'imported' => $imported, 'count' => count( $imported ), 'backup_timestamp' => $backup_ts );
 	}
 
 	public static function reset_settings( array $input ): array {
-		return array( 'settings' => self::reset_option( 'generate_settings' ), 'reset' => true );
+		$backup_ts = self::backup_gp_settings();
+		return array( 'settings' => self::reset_option( 'generate_settings' ), 'reset' => true, 'backup_timestamp' => $backup_ts );
 	}
 
 	public static function get_defaults( array $input ): array {
@@ -751,8 +825,10 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 
 	public static function get_element( array $input ): array {
 		if ( empty( $input['id'] ) ) { return array( 'error' => 'id is required' ); }
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || 'gp_elements' !== $post->post_type ) { return array( 'error' => 'Element not found' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( 'gp_elements' !== $post->post_type ) { return array( 'error' => 'Element not found' ); }
 		return array( 'element' => self::format_element( $post ) );
 	}
 
@@ -767,14 +843,18 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 
 	public static function delete_element( array $input ): array {
 		if ( empty( $input['id'] ) ) { return array( 'error' => 'id is required' ); }
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || 'gp_elements' !== $post->post_type ) { return array( 'error' => 'Element not found' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( 'gp_elements' !== $post->post_type ) { return array( 'error' => 'Element not found' ); }
 		wp_delete_post( $post->ID, $input['force'] ?? true );
 		return array( 'id' => $post->ID, 'deleted' => true );
 	}
 
 	public static function get_element_display_rules( array $input ): array {
 		if ( empty( $input['id'] ) ) { return array( 'error' => 'id is required' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
 		return array( 'rules' => array(
 			'location' => get_post_meta( $input['id'], '_generate_element_display_conditions', true ),
 			'exclude'  => get_post_meta( $input['id'], '_generate_element_exclude_conditions', true ),
@@ -784,6 +864,8 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 
 	public static function update_element_display_rules( array $input ): array {
 		if ( empty( $input['id'] ) ) { return array( 'error' => 'id is required' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
 		if ( empty( $input['rules'] ) || ! is_array( $input['rules'] ) ) { return array( 'error' => 'rules must be an object' ); }
 		$r = $input['rules'];
 		if ( isset( $r['location'] ) ) { update_post_meta( $input['id'], '_generate_element_display_conditions', $r['location'] ); }
@@ -794,11 +876,15 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 
 	public static function get_element_meta( array $input ): array {
 		if ( empty( $input['id'] ) ) { return array( 'error' => 'id is required' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
 		return array( 'meta' => get_post_meta( $input['id'] ) );
 	}
 
 	public static function update_element_meta( array $input ): array {
 		if ( empty( $input['id'] ) || empty( $input['key'] ) ) { return array( 'error' => 'id and key are required' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
 		update_post_meta( $input['id'], $input['key'], $input['value'] ?? '' );
 		return array( 'id' => $input['id'], 'key' => $input['key'], 'updated' => true );
 	}
@@ -807,6 +893,8 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 
 	public static function get_page_header( array $input ): array {
 		if ( empty( $input['post_id'] ) ) { return array( 'error' => 'post_id is required' ); }
+		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		$meta_keys = array( 'image','background_color','text_color','link_color','padding','parallax','full_screen','vertical_center','min_height','content','enable' );
 		$result = array();
 		foreach ( $meta_keys as $mk ) {
@@ -818,6 +906,8 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 	public static function update_page_header( array $input ): array {
 		if ( empty( $input['post_id'] ) ) { return array( 'error' => 'post_id is required' ); }
 		$pid = (int) $input['post_id'];
+		$check = self::check_post_access( $pid );
+		if ( is_array( $check ) ) { return $check; }
 		$keys = array( 'image_id'=>'image','background_color','text_color','link_color','padding','parallax','full_screen','vertical_center','min_height','content','enable' );
 		foreach ( $keys as $input_key => $meta_suffix ) {
 			if ( is_int( $input_key ) ) { $input_key = $meta_suffix; }
@@ -855,12 +945,16 @@ class MPC_ClearVibe_WP_For_GeneratePress {
 
 	public static function get_disabled_elements( array $input ): array {
 		if ( empty( $input['post_id'] ) ) { return array( 'error' => 'post_id is required' ); }
+		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		$disabled = get_post_meta( $input['post_id'], '_generate-disable-elements', true );
 		return array( 'disabled' => is_array( $disabled ) ? $disabled : array() );
 	}
 
 	public static function update_disabled_elements( array $input ): array {
 		if ( empty( $input['post_id'] ) ) { return array( 'error' => 'post_id is required' ); }
+		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		if ( ! isset( $input['elements'] ) ) { return array( 'error' => 'elements is required' ); }
 		$elements = is_array( $input['elements'] ) ? $input['elements'] : array();
 		update_post_meta( (int) $input['post_id'], '_generate-disable-elements', $elements );

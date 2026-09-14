@@ -55,6 +55,7 @@ class MPC_ClearVibe_WP_Admin {
 		add_action( 'show_user_profile', array( __CLASS__, 'render_application_password_profile_notice' ) );
 		add_action( 'edit_user_profile', array( __CLASS__, 'render_application_password_profile_notice' ) );
 		add_action( 'wp_ajax_spmc_load_logs', array( __CLASS__, 'ajax_load_logs' ) );
+		add_action( 'wp_ajax_spmc_preview_role', array( __CLASS__, 'ajax_preview_role' ) );
 	}
 
 	/**
@@ -186,6 +187,8 @@ class MPC_ClearVibe_WP_Admin {
 			array(
 				'ajaxUrl'           => admin_url( 'admin-ajax.php' ),
 				'loadLogsNonce'     => wp_create_nonce( 'spmc-load-logs' ),
+				'previewNonce'      => wp_create_nonce( 'spmc-preview-role' ),
+				'previewBanner'     => __( 'Preview only: showing abilities this role can call. Checkboxes still change the site for everyone.', 'mpc-clearvibe-wp' ),
 				'disabledCount'     => __( '%1$d / %2$d disabled', 'mpc-clearvibe-wp' ),
 				'enableAllCats'     => __( 'Enable all categories', 'mpc-clearvibe-wp' ),
 				'disableAllCats'    => __( 'Disable all categories', 'mpc-clearvibe-wp' ),
@@ -293,19 +296,40 @@ class MPC_ClearVibe_WP_Admin {
 	 * @return array<int, string>
 	 */
 	public static function sanitize_categories( $input ): array {
-		if ( ! is_array( $input ) ) {
-			return array();
+		if ( isset( $_POST['mpc_clearvibe_wp_enabled_categories_posted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce first.
+			$raw     = isset( $_POST['mpc_clearvibe_wp_enabled_categories'] ) ? wp_unslash( $_POST['mpc_clearvibe_wp_enabled_categories'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$enabled = self::sanitize_category_slugs( is_array( $raw ) ? $raw : array() );
+			return array_values( array_diff( self::all_category_slugs(), $enabled ) );
 		}
 
+		return self::sanitize_category_slugs( is_array( $input ) ? $input : array() );
+	}
+
+	/**
+	 * Sanitize category slugs.
+	 *
+	 * @param array<int, mixed> $input Raw slugs.
+	 * @return array<int, string>
+	 */
+	private static function sanitize_category_slugs( array $input ): array {
 		$clean = array();
 		foreach ( $input as $slug ) {
-			$slug = sanitize_text_field( $slug );
+			$slug = sanitize_text_field( (string) $slug );
 			if ( preg_match( '/^[a-z][a-z0-9-]*$/', $slug ) ) {
 				$clean[] = $slug;
 			}
 		}
 
 		return $clean;
+	}
+
+	/**
+	 * All registered category slugs.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function all_category_slugs(): array {
+		return array_keys( MPC_ClearVibe_WP_Loader::get_categories() );
 	}
 
 	/**
@@ -349,12 +373,55 @@ class MPC_ClearVibe_WP_Admin {
 	}
 
 	/**
-	 * Allowed admin page tabs.
+	 * Core admin page tabs.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function core_tabs(): array {
+		return array( 'abilities', 'audit', 'bots', 'logs' );
+	}
+
+	/**
+	 * Allowed admin page tabs: core tabs plus tabs contributed by add-ons.
 	 *
 	 * @return array<int, string>
 	 */
 	public static function allowed_tabs(): array {
-		return array( 'abilities', 'audit', 'bots', 'logs' );
+		return array_merge( self::core_tabs(), array_keys( self::extra_tabs() ) );
+	}
+
+	/**
+	 * Extra admin page tabs contributed by add-ons.
+	 *
+	 * Shape: slug => array{label: string, render: callable}. The render
+	 * callback echoes the tab content and must escape its own output.
+	 * The page is already gated by manage_options. Core slugs cannot be
+	 * overridden — colliding entries are skipped.
+	 *
+	 * @return array<string, array{label:string, render:callable}>
+	 */
+	public static function extra_tabs(): array {
+		$tabs = array();
+		/**
+		 * Filter the extra tabs on the ClearVibe AI settings page.
+		 *
+		 * @param array<string, array{label:string, render:callable}> $extra
+		 */
+		$extra = apply_filters( 'mpc_clearvibe_wp_admin_tabs', array() );
+		foreach ( (array) $extra as $slug => $tab ) {
+			$slug = sanitize_key( (string) $slug );
+			if ( '' === $slug || in_array( $slug, self::core_tabs(), true ) ) {
+				continue;
+			}
+			if ( ! is_array( $tab ) || ! isset( $tab['label'] ) || ! is_callable( $tab['render'] ?? null ) ) {
+				continue;
+			}
+			$tabs[ $slug ] = array(
+				'label'  => (string) $tab['label'],
+				'render' => $tab['render'],
+			);
+		}
+		return $tabs;
 	}
 
 	/**
@@ -473,6 +540,146 @@ class MPC_ClearVibe_WP_Admin {
 	}
 
 	/**
+	 * Revoke a scoped MCP bot password.
+	 *
+	 * @return void
+	 */
+	public static function maybe_revoke_bot_password(): void {
+		if ( ! isset( $_POST['spmc_revoke_bot_password'] ) ) {
+			return;
+		}
+
+		check_admin_referer( 'spmc_revoke_bot_password' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'mpc-clearvibe-wp' ) );
+		}
+
+		$user_id = isset( $_POST['spmc_bot_user_id'] ) ? absint( wp_unslash( $_POST['spmc_bot_user_id'] ) ) : 0;
+		$uuid    = isset( $_POST['spmc_bot_uuid'] ) ? sanitize_text_field( wp_unslash( $_POST['spmc_bot_uuid'] ) ) : '';
+
+		if ( $user_id < 1 || '' === $uuid || ! current_user_can( 'edit_user', $user_id ) ) {
+			add_settings_error( 'simple_press_mpc_messages', 'spmc_bot_revoke_error', __( 'Could not revoke that password.', 'mpc-clearvibe-wp' ), 'error' );
+			return;
+		}
+
+		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
+			return;
+		}
+
+		$item = \WP_Application_Passwords::get_user_application_password( $user_id, $uuid );
+		if ( ! is_array( $item ) || ! self::is_mcp_bot_app_id( (string) ( $item['app_id'] ?? '' ) ) ) {
+			add_settings_error( 'simple_press_mpc_messages', 'spmc_bot_revoke_error', __( 'That is not an MCP bot password.', 'mpc-clearvibe-wp' ), 'error' );
+			return;
+		}
+
+		$deleted = \WP_Application_Passwords::delete_application_password( $user_id, $uuid );
+		if ( is_wp_error( $deleted ) ) {
+			add_settings_error( 'simple_press_mpc_messages', 'spmc_bot_revoke_error', $deleted->get_error_message(), 'error' );
+			return;
+		}
+
+		add_settings_error( 'simple_press_mpc_messages', 'spmc_bot_revoked', __( 'Bot password revoked.', 'mpc-clearvibe-wp' ), 'success' );
+		wp_safe_redirect( self::tab_url( 'bots' ) );
+		exit;
+	}
+
+	/**
+	 * Whether an application-password app_id belongs to a scoped MCP bot.
+	 *
+	 * @param string $app_id App ID.
+	 * @return bool
+	 */
+	public static function is_mcp_bot_app_id( string $app_id ): bool {
+		return str_starts_with( $app_id, MPC_ClearVibe_WP_Security::ability_namespace() . ':' );
+	}
+
+	/**
+	 * Scoped MCP bot passwords across users the current admin can edit.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function list_bot_passwords(): array {
+		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
+			return array();
+		}
+
+		$prefix = MPC_ClearVibe_WP_Security::ability_namespace() . ':';
+		$out    = array();
+		$users  = get_users(
+			array(
+				'orderby' => 'display_name',
+				'number'  => 200,
+			)
+		);
+
+		foreach ( $users as $user ) {
+			if ( ! current_user_can( 'edit_user', $user->ID ) ) {
+				continue;
+			}
+			$passwords = \WP_Application_Passwords::get_user_application_passwords( $user->ID );
+			if ( ! is_array( $passwords ) ) {
+				continue;
+			}
+			foreach ( $passwords as $item ) {
+				$app_id = (string) ( $item['app_id'] ?? '' );
+				if ( ! str_starts_with( $app_id, $prefix ) ) {
+					continue;
+				}
+				$scope_raw = substr( $app_id, strlen( $prefix ) );
+				$scopes    = '*' === $scope_raw ? array( '*' ) : array_values( array_filter( explode( ',', $scope_raw ) ) );
+				$out[]     = array(
+					'user_id'   => (int) $user->ID,
+					'user'      => $user,
+					'uuid'      => (string) ( $item['uuid'] ?? '' ),
+					'name'      => (string) ( $item['name'] ?? '' ),
+					'scopes'    => $scopes,
+					'created'   => (int) ( $item['created'] ?? 0 ),
+					'last_used' => ! empty( $item['last_used'] ) ? (int) $item['last_used'] : 0,
+				);
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Human-readable access list for a bot password.
+	 *
+	 * @param array<int, string> $scopes Scope tokens.
+	 * @return string Escaped HTML.
+	 */
+	public static function format_bot_access_html( array $scopes ): string {
+		$cats  = MPC_ClearVibe_WP_Loader::get_categories();
+		$items = array();
+
+		foreach ( $scopes as $scope ) {
+			$scope = (string) $scope;
+			if ( '*' === $scope ) {
+				$items[] = esc_html__( 'Full access (*)', 'mpc-clearvibe-wp' );
+				continue;
+			}
+			if ( isset( $cats[ $scope ]['label'] ) ) {
+				$items[] = esc_html(
+					sprintf(
+						/* translators: %s: category label */
+						__( 'Category: %s', 'mpc-clearvibe-wp' ),
+						$cats[ $scope ]['label']
+					)
+				);
+				continue;
+			}
+			$items[] = '<code>' . esc_html( self::ability_display_name( $scope ) ) . '</code>';
+		}
+
+		if ( array() === $items ) {
+			return '—';
+		}
+
+		return '<ul class="spmc-bot-access"><li>' . implode( '</li><li>', $items ) . '</li></ul>';
+	}
+
+	/**
 	 * One-time generated password, if any.
 	 *
 	 * @return array<string, mixed>|null
@@ -544,7 +751,7 @@ class MPC_ClearVibe_WP_Admin {
 		$cats      = MPC_ClearVibe_WP_Loader::get_categories();
 		?>
 		<h2><?php esc_html_e( 'MCP bots', 'mpc-clearvibe-wp' ); ?></h2>
-		<p><?php esc_html_e( 'Create an application password limited to selected categories or abilities. The password is shown once. Users → Profile passwords stay unrestricted.', 'mpc-clearvibe-wp' ); ?></p>
+		<p><?php esc_html_e( 'Each row is one bot: WordPress user + what it may call. The password is shown only when you generate it.', 'mpc-clearvibe-wp' ); ?></p>
 		<details class="spmc-bot-help">
 			<summary><?php esc_html_e( 'How to connect three different bots', 'mpc-clearvibe-wp' ); ?></summary>
 			<ol>
@@ -560,6 +767,76 @@ class MPC_ClearVibe_WP_Admin {
 				<li><?php esc_html_e( 'Posts only: Author user; tick content-list-posts, content-get-post, content-create-post, content-update-post.', 'mpc-clearvibe-wp' ); ?></li>
 			</ul>
 		</details>
+
+		<?php
+		$bots = self::list_bot_passwords();
+		?>
+		<h3><?php esc_html_e( 'Existing bots and their access', 'mpc-clearvibe-wp' ); ?></h3>
+		<?php if ( empty( $bots ) ) : ?>
+			<p class="description"><?php esc_html_e( 'No scoped MCP bots yet. Generate one below. The secret is stored hashed — you cannot view it again.', 'mpc-clearvibe-wp' ); ?></p>
+		<?php else : ?>
+			<table class="widefat striped spmc-bot-list">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Bot', 'mpc-clearvibe-wp' ); ?></th>
+						<th><?php esc_html_e( 'Signs in as', 'mpc-clearvibe-wp' ); ?></th>
+						<th><?php esc_html_e( 'May call', 'mpc-clearvibe-wp' ); ?></th>
+						<th><?php esc_html_e( 'ID', 'mpc-clearvibe-wp' ); ?></th>
+						<th><?php esc_html_e( 'Last used', 'mpc-clearvibe-wp' ); ?></th>
+						<th><?php esc_html_e( 'Revoke', 'mpc-clearvibe-wp' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $bots as $bot ) : ?>
+						<tr>
+							<td>
+								<strong><?php echo esc_html( $bot['name'] ); ?></strong>
+								<?php if ( ! empty( $bot['created'] ) ) : ?>
+									<br /><span class="description"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $bot['created'] ) ); ?></span>
+								<?php endif; ?>
+							</td>
+							<td>
+								<?php
+								$bot_user = $bot['user'];
+								if ( $bot_user instanceof \WP_User ) {
+									echo esc_html( $bot_user->display_name );
+									echo '<br /><span class="description">' . esc_html( $bot_user->user_login );
+									if ( ! empty( $bot_user->roles ) ) {
+										echo ' — ' . esc_html( implode( ', ', $bot_user->roles ) );
+									}
+									echo '</span>';
+								} else {
+									echo esc_html( (string) $bot['user_id'] );
+								}
+								?>
+							</td>
+							<td><?php echo self::format_bot_access_html( $bot['scopes'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?></td>
+							<td><code><?php echo esc_html( self::format_app_password_uuid( (string) $bot['uuid'] ) ); ?></code></td>
+							<td>
+								<?php
+								if ( ! empty( $bot['last_used'] ) ) {
+									echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $bot['last_used'] ) );
+								} else {
+									echo '—';
+								}
+								?>
+							</td>
+							<td>
+								<form method="post" action="<?php echo esc_url( self::tab_url( 'bots' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Revoke this bot password? The client will stop working.', 'mpc-clearvibe-wp' ) ); ?>');">
+									<?php wp_nonce_field( 'spmc_revoke_bot_password' ); ?>
+									<input type="hidden" name="spmc_bot_user_id" value="<?php echo esc_attr( (string) $bot['user_id'] ); ?>" />
+									<input type="hidden" name="spmc_bot_uuid" value="<?php echo esc_attr( (string) $bot['uuid'] ); ?>" />
+									<?php submit_button( __( 'Revoke', 'mpc-clearvibe-wp' ), 'delete small', 'spmc_revoke_bot_password', false ); ?>
+								</form>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+			<p class="description"><?php esc_html_e( 'May call is the scope on the password. Role capabilities and disabled categories still apply. Profile passwords are unrestricted and are not listed here.', 'mpc-clearvibe-wp' ); ?></p>
+		<?php endif; ?>
+
+		<h3><?php esc_html_e( 'Generate a bot password', 'mpc-clearvibe-wp' ); ?></h3>
 
 		<?php if ( is_array( $generated ) && ! empty( $generated['password'] ) ) : ?>
 			<div class="notice notice-success spmc-bot-password-notice">
@@ -714,6 +991,7 @@ class MPC_ClearVibe_WP_Admin {
 		}
 
 		self::maybe_create_bot_password();
+		self::maybe_revoke_bot_password();
 
 		if ( isset( $_POST['simple_press_mpc_clear_audit'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			check_admin_referer( 'simple_press_mpc_clear_audit' );
@@ -753,8 +1031,8 @@ class MPC_ClearVibe_WP_Admin {
 		?>
 		<div class="wrap spmc-abilities-wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-			<p><?php esc_html_e( 'Checked abilities are enabled. Check a category to disable every ability in it. Disabled abilities still appear in the MCP tool list, but calls return an error telling the AI client to enable them in this panel.', 'mpc-clearvibe-wp' ); ?></p>
-			<p><?php esc_html_e( 'On new installs, Plugins, System, and Snippets start disabled so an AI client cannot install software, run system operations, or execute code snippets until you uncheck those categories. Existing sites keep the category list already saved here. After you enable a category, approved MCP tool calls run immediately — there is no extra confirm step.', 'mpc-clearvibe-wp' ); ?></p>
+			<p><?php esc_html_e( 'Checked boxes are on. Unchecked abilities or categories are disabled. Disabled abilities still appear in the MCP tool list, but calls return an error telling the AI client to enable them in this panel.', 'mpc-clearvibe-wp' ); ?></p>
+			<p><?php esc_html_e( 'On new installs, Plugins, System, and Snippets start off so an AI client cannot install software, run system operations, or execute code snippets until you check those categories. Existing sites keep the category list already saved here. After you enable a category, approved MCP tool calls run immediately — there is no extra confirm step.', 'mpc-clearvibe-wp' ); ?></p>
 			<p><?php esc_html_e( 'Create scoped MCP passwords on the MCP bots tab. Passwords created under Users → Profile are unrestricted and can call every enabled ability the user is allowed to use.', 'mpc-clearvibe-wp' ); ?></p>
 
 			<div class="spmc-stats">
@@ -788,6 +1066,9 @@ class MPC_ClearVibe_WP_Admin {
 					'bots'      => __( 'MCP bots', 'mpc-clearvibe-wp' ),
 					'logs'      => __( 'Audit log', 'mpc-clearvibe-wp' ),
 				);
+				foreach ( self::extra_tabs() as $extra_slug => $extra_tab ) {
+					$tab_labels[ $extra_slug ] = $extra_tab['label'];
+				}
 				foreach ( $tab_labels as $tab_slug => $tab_label ) :
 					$tab_class = 'nav-tab spmc-tab-link';
 					if ( $active_tab === $tab_slug ) {
@@ -803,16 +1084,16 @@ class MPC_ClearVibe_WP_Admin {
 				<?php
 				settings_fields( 'simple_press_mpc_settings' );
 				echo '<input type="hidden" name="mpc_clearvibe_wp_enabled_abilities_posted" value="1" />';
+				echo '<input type="hidden" name="mpc_clearvibe_wp_enabled_categories_posted" value="1" />';
 
 				$category_warnings = MPC_ClearVibe_WP_Loader::get_category_warnings();
 
-				// Determine current select-all label.
-				$category_checkboxes_count = count( $all_abilities );
-				$disabled_count             = count( $disabled_categories );
-				$all_disabled               = $category_checkboxes_count > 0 && $disabled_count === $category_checkboxes_count;
-				$select_all_label           = $all_disabled
-					? __( 'Enable all categories', 'mpc-clearvibe-wp' )
-					: __( 'Disable all categories', 'mpc-clearvibe-wp' );
+				$visible_categories = array_keys( $all_abilities );
+				$disabled_visible   = array_intersect( $visible_categories, $disabled_categories );
+				$all_enabled        = count( $visible_categories ) > 0 && array() === $disabled_visible;
+				$select_all_label   = $all_enabled
+					? __( 'Disable all categories', 'mpc-clearvibe-wp' )
+					: __( 'Enable all categories', 'mpc-clearvibe-wp' );
 				?>
 				<div class="spmc-sticky-save">
 					<button type="button" class="button spmc-select-all-btn" id="spmc-select-all-categories">
@@ -829,8 +1110,18 @@ class MPC_ClearVibe_WP_Admin {
 						autocomplete="off"
 					/>
 					<span class="spmc-unsaved" id="spmc-unsaved" hidden><?php esc_html_e( 'Unsaved changes', 'mpc-clearvibe-wp' ); ?></span>
+					<label class="spmc-preview-role-label" for="spmc-preview-role">
+						<?php esc_html_e( 'View as', 'mpc-clearvibe-wp' ); ?>
+						<select id="spmc-preview-role">
+							<option value=""><?php esc_html_e( 'Me (no filter)', 'mpc-clearvibe-wp' ); ?></option>
+							<?php foreach ( self::preview_roles() as $role_slug => $role_label ) : ?>
+								<option value="<?php echo esc_attr( $role_slug ); ?>"><?php echo esc_html( $role_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
 					<?php submit_button( __( 'Save Changes', 'mpc-clearvibe-wp' ), 'primary large', 'submit-top', false ); ?>
 				</div>
+				<p class="spmc-preview-banner" id="spmc-preview-banner" hidden></p>
 				<?php
 				foreach ( $all_abilities as $category => $abilities ) {
 					$category_disabled = in_array( $category, $disabled_categories, true );
@@ -857,11 +1148,11 @@ class MPC_ClearVibe_WP_Admin {
 								<label>
 									<input
 										type="checkbox"
-										name="<?php echo esc_attr( self::DISABLED_CATEGORIES_OPTION ); ?>[]"
+										name="mpc_clearvibe_wp_enabled_categories[]"
 										value="<?php echo esc_attr( $category ); ?>"
-										<?php checked( $category_disabled ); ?>
+										<?php checked( ! $category_disabled ); ?>
 									/>
-									<?php esc_html_e( 'Disable entire category', 'mpc-clearvibe-wp' ); ?>
+									<?php esc_html_e( 'Enabled', 'mpc-clearvibe-wp' ); ?>
 								</label>
 							</div>
 						</summary>
@@ -1214,6 +1505,12 @@ class MPC_ClearVibe_WP_Admin {
 				</div>
 			<?php endif; ?>
 			</div><!-- #spmc-tab-logs -->
+
+			<?php foreach ( self::extra_tabs() as $extra_slug => $extra_tab ) : ?>
+				<div class="spmc-tab-content<?php echo $active_tab === $extra_slug ? ' active' : ''; ?>" id="spmc-tab-<?php echo esc_attr( $extra_slug ); ?>">
+					<?php call_user_func( $extra_tab['render'] ); ?>
+				</div>
+			<?php endforeach; ?>
 		</div>
 		<?php
 	}
@@ -1242,7 +1539,7 @@ class MPC_ClearVibe_WP_Admin {
 			echo '<tr>';
 			echo '<td>' . esc_html( (string) ( $entry['created_at'] ?? '' ) ) . '</td>';
 			echo '<td><code>' . esc_html( self::ability_display_name( (string) ( $entry['ability_name'] ?? '' ) ) ) . '</code></td>';
-			echo '<td>' . esc_html( self::log_user_label( (int) ( $entry['user_id'] ?? 0 ) ) ) . '</td>';
+			echo '<td>' . esc_html( self::log_user_cell( $entry ) ) . '</td>';
 			echo '<td>';
 			if ( ! empty( $entry['success'] ) ) {
 				esc_html_e( 'Success', 'mpc-clearvibe-wp' );
@@ -1253,6 +1550,50 @@ class MPC_ClearVibe_WP_Admin {
 			echo '<td>' . self::log_context_html( $entry['context'] ?? null ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper.
 			echo '</tr>';
 		}
+	}
+
+	/**
+	 * Display label for an audit log user ID.
+	 *
+	 * @param int $user_id User ID.
+	 * @return string
+	 */
+	/**
+	 * First 8 hex characters of an application-password UUID.
+	 *
+	 * @param string $uuid Full UUID.
+	 * @return string
+	 */
+	public static function format_app_password_uuid( string $uuid ): string {
+		$hex = strtolower( preg_replace( '/[^a-f0-9]/i', '', $uuid ) ?? '' );
+		if ( strlen( $hex ) < 8 ) {
+			return $hex;
+		}
+
+		return substr( $hex, 0, 8 );
+	}
+
+	/**
+	 * User cell: display name plus truncated app-password UUID when present.
+	 *
+	 * @param array<string, mixed> $entry Log row.
+	 * @return string
+	 */
+	private static function log_user_cell( array $entry ): string {
+		$label = self::log_user_label( (int) ( $entry['user_id'] ?? 0 ) );
+		$raw   = $entry['context'] ?? null;
+		if ( ! is_string( $raw ) || '' === $raw ) {
+			return $label;
+		}
+
+		$decoded = json_decode( $raw, true );
+		$uuid    = is_array( $decoded ) ? (string) ( $decoded['app_password'] ?? '' ) : '';
+		$short   = self::format_app_password_uuid( $uuid );
+		if ( '' === $short ) {
+			return $label;
+		}
+
+		return $label . ' · ' . $short;
 	}
 
 	/**
@@ -1292,6 +1633,11 @@ class MPC_ClearVibe_WP_Admin {
 
 		$raw     = (string) $context;
 		$decoded = json_decode( $raw, true );
+		if ( is_array( $decoded ) && ! empty( $decoded['app_password'] ) && is_string( $decoded['app_password'] ) ) {
+			// The DB keeps the full UUID for forensics; the UI shows only the
+			// same first-8-hex form used in the user cell.
+			$decoded['app_password'] = self::format_app_password_uuid( $decoded['app_password'] );
+		}
 		$pretty  = is_array( $decoded )
 			? (string) wp_json_encode( $decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
 			: $raw;
@@ -1338,6 +1684,162 @@ class MPC_ClearVibe_WP_Admin {
 				'loaded'   => $loaded,
 				'total'    => $total,
 				'has_more' => $loaded < $total,
+			)
+		);
+	}
+
+	/**
+	 * Roles available in the View-as preview dropdown.
+	 *
+	 * @return array<string, string> Slug => label.
+	 */
+	public static function preview_roles(): array {
+		$roles = array();
+		if ( ! function_exists( 'get_editable_roles' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+		}
+
+		foreach ( get_editable_roles() as $slug => $details ) {
+			if ( 'administrator' === $slug || 'customer' === $slug ) {
+				continue;
+			}
+			$caps = $details['capabilities'] ?? array();
+			if ( ! self::role_can_use_mcp_preview( $caps ) ) {
+				continue;
+			}
+			$roles[ $slug ] = translate_user_role( $details['name'] ?? $slug );
+		}
+
+		return $roles;
+	}
+
+	/**
+	 * Whether a role has any cap that could use MCP (not a storefront customer).
+	 *
+	 * @param array<string, mixed> $caps Role capabilities.
+	 * @return bool
+	 */
+	private static function role_can_use_mcp_preview( array $caps ): bool {
+		$staff = array(
+			'edit_posts',
+			'publish_posts',
+			'edit_pages',
+			'upload_files',
+			'moderate_comments',
+			'manage_woocommerce',
+			'edit_products',
+			'manage_options',
+		);
+		foreach ( $staff as $cap ) {
+			if ( ! empty( $caps[ $cap ] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Ability names a role can call (globally enabled + capability check).
+	 *
+	 * Preview only: a throwaway user is created and deleted. The admin session
+	 * is restored. Nothing is executed as that user.
+	 *
+	 * @param string $role Role slug.
+	 * @return array<int, string>
+	 */
+	public static function preview_abilities_for_role( string $role ): array {
+		$role = sanitize_key( $role );
+		if ( '' === $role || ! wp_roles()->is_role( $role ) ) {
+			return array();
+		}
+
+		$admin_id    = get_current_user_id();
+		$preview_id  = self::create_preview_user( $role );
+		if ( $preview_id < 1 ) {
+			return array();
+		}
+
+		$allowed = array();
+		try {
+			wp_set_current_user( $preview_id );
+			$disabled_abilities  = self::get_disabled_abilities();
+			$disabled_categories = self::get_disabled_categories();
+
+			foreach ( self::get_all_abilities_grouped() as $category => $abilities ) {
+				if ( in_array( $category, $disabled_categories, true ) ) {
+					continue;
+				}
+				foreach ( $abilities as $name => $_info ) {
+					if ( in_array( $name, $disabled_abilities, true ) ) {
+						continue;
+					}
+					$ability = wp_get_ability( $name );
+					if ( ! $ability ) {
+						continue;
+					}
+					$ok = $ability->check_permissions( array() );
+					if ( true === $ok ) {
+						$allowed[] = $name;
+					}
+				}
+			}
+		} finally {
+			wp_set_current_user( $admin_id );
+			if ( $preview_id > 0 && $preview_id !== $admin_id ) {
+				wp_delete_user( $preview_id );
+			}
+		}
+
+		return $allowed;
+	}
+
+	/**
+	 * Throwaway user for a role preview. Never used to execute abilities.
+	 *
+	 * @param string $role Role slug.
+	 * @return int User ID or 0.
+	 */
+	private static function create_preview_user( string $role ): int {
+		$login = 'spmc_pv_' . wp_generate_password( 8, false, false );
+		add_filter( 'wp_send_new_user_notification_to_admin', '__return_false' );
+		add_filter( 'wp_send_new_user_notification_to_user', '__return_false' );
+		$id    = wp_insert_user(
+			array(
+				'user_login'   => $login,
+				'user_pass'    => wp_generate_password( 24, true, true ),
+				'user_email'   => $login . '@spmc.invalid',
+				'role'         => $role,
+				'display_name' => 'ClearVibe preview',
+			)
+		);
+		remove_filter( 'wp_send_new_user_notification_to_admin', '__return_false' );
+		remove_filter( 'wp_send_new_user_notification_to_user', '__return_false' );
+
+		return is_wp_error( $id ) ? 0 : (int) $id;
+	}
+
+	/**
+	 * AJAX: ability names the selected role can call.
+	 *
+	 * @return void
+	 */
+	public static function ajax_preview_role(): void {
+		check_ajax_referer( 'spmc-preview-role', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'You do not have permission to access this page.', 'mpc-clearvibe-wp' ),
+				),
+				403
+			);
+		}
+
+		$role = isset( $_POST['role'] ) ? sanitize_key( wp_unslash( $_POST['role'] ) ) : '';
+		wp_send_json_success(
+			array(
+				'allowed' => self::preview_abilities_for_role( $role ),
 			)
 		);
 	}

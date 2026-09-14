@@ -27,6 +27,19 @@ class MPC_ClearVibe_WP_For_Elementor {
 	public static function init(): void {
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
+		add_filter( 'mpc_clearvibe_wp_provider_groups', array( __CLASS__, 'register_provider' ) );
+	}
+
+	/**
+	 * Add this class to the ClearVibe loader via filter (declarative, no
+	 * side-effect mutation of MPC_ClearVibe_WP_Loader::$groups).
+	 *
+	 * @param array<int, class-string> $groups Provider classes.
+	 * @return array<int, class-string>
+	 */
+	public static function register_provider( array $groups ): array {
+		$groups[] = __CLASS__;
+		return $groups;
 	}
 
 	/**
@@ -106,12 +119,22 @@ class MPC_ClearVibe_WP_For_Elementor {
 		) );
 	}
 
-	private static function register_with_loader(): void {
-		if ( class_exists( 'MPC_ClearVibe_WP_Loader' ) ) {
-			if ( ! in_array( __CLASS__, MPC_ClearVibe_WP_Loader::$groups, true ) ) {
-				MPC_ClearVibe_WP_Loader::$groups[] = __CLASS__;
-			}
+	/**
+	 * Verify the post exists and the current user can edit it.
+	 * Returns WP_Post on success, error array on failure.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return \WP_Post|array{error: string}
+	 */
+	private static function check_post_access( int $post_id ) {
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return array( 'error' => 'Post not found.' );
 		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return array( 'error' => 'You do not have permission to edit this post.' );
+		}
+		return $post;
 	}
 
 	/**
@@ -136,14 +159,16 @@ class MPC_ClearVibe_WP_For_Elementor {
 		self::reg( $p . 'get-template', 'Get Elementor template', 'Gets a single template by ID.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_template' ) );
 		self::reg( $p . 'create-template', 'Create Elementor template', 'Creates a new Elementor template.', self::CATEGORY, array( 'title' => array( 'type' => 'string', 'required' => true ), 'type' => array( 'type' => 'string', 'description' => 'page, section, container, header, footer, popup, kit' ), 'content' => array( 'type' => 'string', 'format' => 'raw' ) ), array( __CLASS__, 'create_template' ), 'edit_posts' );
 		self::reg( $p . 'update-template', 'Update Elementor template', 'Updates an Elementor template.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content' => array( 'type' => 'string', 'format' => 'raw' ) ), array( __CLASS__, 'update_template' ), 'edit_posts' );
-		self::reg( $p . 'delete-template', 'Delete Elementor template', 'Deletes an Elementor template.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'force' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'delete_template' ), 'edit_posts' );
+		self::reg( $p . 'delete-template', 'Delete Elementor template', 'Deletes an Elementor template. Templates are site-wide assets — requires manage_options.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'force' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'delete_template' ), 'manage_options' );
 		self::reg( $p . 'get-template-data', 'Get Elementor template data', 'Gets the Elementor data JSON for a post/template.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_template_data' ) );
-		self::reg( $p . 'update-template-data', 'Update Elementor template data', 'Updates the Elementor data JSON for a post/template.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'data' => array( 'type' => 'string', 'required' => true, 'format' => 'raw', 'description' => 'JSON string of Elementor data' ) ), array( __CLASS__, 'update_template_data' ), 'edit_posts' );
+		self::reg( $p . 'update-template-data', 'Update Elementor template data', 'Updates the Elementor data JSON for a post/template. Set dry_run=true to validate without writing. A backup of _elementor_data is created before every write.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'data' => array( 'type' => 'string', 'required' => true, 'format' => 'raw', 'description' => 'JSON string of Elementor data' ), 'dry_run' => array( 'type' => 'boolean', 'description' => 'If true, validate the JSON and return a preview without writing.' ) ), array( __CLASS__, 'update_template_data' ), 'edit_posts' );
 		self::reg( $p . 'export-template', 'Export Elementor template', 'Exports a template as JSON.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'export_template' ) );
 		self::reg( $p . 'import-template', 'Import Elementor template', 'Imports a template from JSON.', self::CATEGORY, array( 'json' => array( 'type' => 'string', 'required' => true, 'format' => 'raw' ) ), array( __CLASS__, 'import_template' ), 'edit_posts' );
 		self::reg( $p . 'duplicate-template', 'Duplicate Elementor template', 'Duplicates an Elementor template.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'duplicate_template' ), 'edit_posts' );
 		self::reg( $p . 'get-template-type', 'Get Elementor template type', 'Gets the document type for a template.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_template_type' ) );
 		self::reg( $p . 'list-template-types', 'List Elementor template types', 'Lists all available document types.', self::CATEGORY, array(), array( __CLASS__, 'list_template_types' ) );
+		self::reg( $p . 'list-backups', 'List Elementor data backups', 'Lists recent _elementor_data backups for a post (rotating 10). Each update-template-data write creates a backup first.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'list_backups' ), 'edit_posts' );
+		self::reg( $p . 'restore-backup', 'Restore Elementor data backup', 'Restores a previous _elementor_data backup by timestamp, overwriting the current data. The current data is backed up before the restore.', self::CATEGORY, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'timestamp' => array( 'type' => 'integer', 'required' => true, 'description' => 'Backup timestamp from list-backups' ) ), array( __CLASS__, 'restore_backup' ), 'edit_posts' );
 
 		// ─── Kit (8) ───────────────────────────────────────────
 		self::reg( $p . 'get-current-kit', 'Get current Elementor kit', 'Returns the active kit ID.', self::CATEGORY_KIT, array(), array( __CLASS__, 'get_current_kit' ) );
@@ -160,7 +185,7 @@ class MPC_ClearVibe_WP_For_Elementor {
 		self::reg( $p . 'get-popup', 'Get Elementor popup', 'Gets a single popup by ID.', self::CATEGORY_POPUPS, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_popup' ) );
 		self::reg( $p . 'create-popup', 'Create Elementor popup', 'Creates a new Elementor popup.', self::CATEGORY_POPUPS, array( 'title' => array( 'type' => 'string', 'required' => true ), 'content' => array( 'type' => 'string', 'format' => 'raw' ) ), array( __CLASS__, 'create_popup' ), 'edit_posts' );
 		self::reg( $p . 'update-popup', 'Update Elementor popup', 'Updates an Elementor popup.', self::CATEGORY_POPUPS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content' => array( 'type' => 'string', 'format' => 'raw' ) ), array( __CLASS__, 'update_popup' ), 'edit_posts' );
-		self::reg( $p . 'delete-popup', 'Delete Elementor popup', 'Deletes an Elementor popup.', self::CATEGORY_POPUPS, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'delete_popup' ), 'edit_posts' );
+		self::reg( $p . 'delete-popup', 'Delete Elementor popup', 'Deletes an Elementor popup. Popups are site-wide assets — requires manage_options.', self::CATEGORY_POPUPS, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'delete_popup' ), 'manage_options' );
 		self::reg( $p . 'get-popup-triggers', 'Get Elementor popup triggers', 'Gets triggers for a popup.', self::CATEGORY_POPUPS, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_popup_triggers' ) );
 		self::reg( $p . 'update-popup-triggers', 'Update Elementor popup triggers', 'Updates triggers for a popup.', self::CATEGORY_POPUPS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'triggers' => array( 'type' => 'array', 'required' => true ) ), array( __CLASS__, 'update_popup_triggers' ), 'edit_posts' );
 		self::reg( $p . 'get-popup-display-settings', 'Get Elementor popup display settings', 'Gets display conditions for a popup.', self::CATEGORY_POPUPS, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_popup_display_settings' ) );
@@ -189,8 +214,6 @@ class MPC_ClearVibe_WP_For_Elementor {
 		self::reg( $p . 'update-integration', 'Update Elementor integration', 'Updates a specific Elementor integration.', self::CATEGORY_MAINT, array( 'integration' => array( 'type' => 'string', 'required' => true ), 'settings' => array( 'type' => 'object', 'required' => true ) ), array( __CLASS__, 'update_integration' ), 'manage_options' );
 		self::reg( $p . 'get-libraries-info', 'Get Elementor libraries info', 'Returns info about Elementor template libraries.', self::CATEGORY_MAINT, array(), array( __CLASS__, 'get_libraries_info' ) );
 		self::reg( $p . 'reset-disabled-elements', 'Reset Elementor disabled elements', 'Re-enables all disabled Elementor elements.', self::CATEGORY_MAINT, array(), array( __CLASS__, 'reset_disabled_elements' ), 'manage_options' );
-
-		self::register_with_loader();
 	}
 
 	// ═══════════════════════════════════════════════════════════
@@ -249,8 +272,10 @@ class MPC_ClearVibe_WP_For_Elementor {
 	}
 
 	public static function get_template( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Template not found.' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Template not found.' ); }
 		return array( 'template' => self::format_template( $post ) );
 	}
 
@@ -274,40 +299,96 @@ class MPC_ClearVibe_WP_For_Elementor {
 	}
 
 	public static function update_template( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Template not found.' ); }
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Template not found.' ); }
 		$ud = array( 'ID' => $post->ID );
 		if ( isset( $input['title'] ) ) { $ud['post_title'] = $input['title']; }
 		if ( isset( $input['content'] ) ) {
 			$data = json_decode( $input['content'], true );
-			if ( is_array( $data ) ) { update_post_meta( $post->ID, '_elementor_data', $data ); }
+			if ( is_array( $data ) ) {
+				MPC_ClearVibe_WP_Elem_Data_Repository::backup( $post->ID );
+				update_post_meta( $post->ID, '_elementor_data', $data );
+			}
 		}
 		wp_update_post( $ud );
 		return array( 'id' => $post->ID, 'updated' => true );
 	}
 
 	public static function delete_template( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Template not found.' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Template not found.' ); }
 		wp_delete_post( $post->ID, $input['force'] ?? true );
 		return array( 'id' => $post->ID, 'deleted' => true );
 	}
 
 	public static function get_template_data( array $input ): array {
-		$data = get_post_meta( (int) $input['id'], '_elementor_data', true );
-		return array( 'id' => (int) $input['id'], 'data' => $data, 'json' => wp_json_encode( $data ) );
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$data = get_post_meta( $post_id, '_elementor_data', true );
+		return array( 'id' => $post_id, 'data' => $data, 'json' => wp_json_encode( $data ) );
 	}
 
 	public static function update_template_data( array $input ): array {
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
 		$data = json_decode( $input['data'], true );
 		if ( ! is_array( $data ) ) { return array( 'error' => 'Invalid JSON data.' ); }
-		update_post_meta( (int) $input['id'], '_elementor_data', $data );
-		return array( 'id' => (int) $input['id'], 'updated' => true );
+		$dry_run = ! empty( $input['dry_run'] );
+		if ( $dry_run ) {
+			return array(
+				'id'         => $post_id,
+				'dry_run'    => true,
+				'valid'      => true,
+				'element_count' => MPC_ClearVibe_WP_Elem_Data_Repository::count_elements( $data ),
+			);
+		}
+		// Backup the current _elementor_data before overwriting.
+		MPC_ClearVibe_WP_Elem_Data_Repository::backup( $post_id );
+		update_post_meta( $post_id, '_elementor_data', $data );
+		// Regenerate CSS cache if Elementor is available.
+		if ( class_exists( '\Elementor\Plugin' ) ) {
+			$css = \Elementor\Plugin::instance()->css_file;
+			if ( $css && method_exists( $css, 'delete' ) ) {
+				$css->delete();
+			}
+		}
+		return array( 'id' => $post_id, 'updated' => true );
+	}
+
+	public static function list_backups( array $input ): array {
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		return array(
+			'id'      => $post_id,
+			'backups' => MPC_ClearVibe_WP_Elem_Data_Repository::backups( $post_id ),
+		);
+	}
+
+	public static function restore_backup( array $input ): array {
+		$post_id = (int) $input['id'];
+		$ts      = (int) $input['timestamp'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		// Back up the current data before overwriting it with the restore.
+		MPC_ClearVibe_WP_Elem_Data_Repository::backup( $post_id );
+		if ( ! MPC_ClearVibe_WP_Elem_Data_Repository::restore( $post_id, $ts ) ) {
+			return array( 'error' => 'Backup not found or invalid.' );
+		}
+		return array( 'id' => $post_id, 'restored' => $ts );
 	}
 
 	public static function export_template( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post ) { return array( 'error' => 'Post not found.' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
 		$export = array(
 			'title'  => $post->post_title,
 			'type'   => get_post_meta( $post->ID, '_elementor_template_type', true ),
@@ -334,8 +415,10 @@ class MPC_ClearVibe_WP_For_Elementor {
 	}
 
 	public static function duplicate_template( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Template not found.' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Template not found.' ); }
 		$new_id = wp_insert_post( array(
 			'post_title'  => $post->post_title . ' (Copy)',
 			'post_type'   => 'elementor_library',
@@ -452,8 +535,10 @@ class MPC_ClearVibe_WP_For_Elementor {
 	}
 
 	public static function get_popup( array $input ): array {
-		$post = get_post( (int) $input['id'] );
-		if ( ! $post || 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Popup not found.' ); }
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$post = $check;
+		if ( 'elementor_library' !== $post->post_type ) { return array( 'error' => 'Popup not found.' ); }
 		$type = get_post_meta( $post->ID, '_elementor_template_type', true );
 		if ( 'popup' !== $type ) { return array( 'error' => 'Post is not a popup.' ); }
 		return array( 'popup' => self::format_template( $post ) );
@@ -484,31 +569,46 @@ class MPC_ClearVibe_WP_For_Elementor {
 	}
 
 	public static function get_popup_triggers( array $input ): array {
-		$settings = get_post_meta( (int) $input['id'], '_elementor_popup_triggers', true );
-		return array( 'id' => (int) $input['id'], 'triggers' => is_array( $settings ) ? $settings : array() );
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$settings = get_post_meta( $post_id, '_elementor_popup_triggers', true );
+		return array( 'id' => $post_id, 'triggers' => is_array( $settings ) ? $settings : array() );
 	}
 
 	public static function update_popup_triggers( array $input ): array {
-		update_post_meta( (int) $input['id'], '_elementor_popup_triggers', $input['triggers'] );
-		return array( 'id' => (int) $input['id'], 'updated' => true );
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		update_post_meta( $post_id, '_elementor_popup_triggers', $input['triggers'] );
+		return array( 'id' => $post_id, 'updated' => true );
 	}
 
 	public static function get_popup_display_settings( array $input ): array {
-		$settings = get_post_meta( (int) $input['id'], '_elementor_popup_display', true );
-		return array( 'id' => (int) $input['id'], 'display' => is_array( $settings ) ? $settings : array() );
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$settings = get_post_meta( $post_id, '_elementor_popup_display', true );
+		return array( 'id' => $post_id, 'display' => is_array( $settings ) ? $settings : array() );
 	}
 
 	public static function update_popup_display_settings( array $input ): array {
-		update_post_meta( (int) $input['id'], '_elementor_popup_display', $input['settings'] );
-		return array( 'id' => (int) $input['id'], 'updated' => true );
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		update_post_meta( $post_id, '_elementor_popup_display', $input['settings'] );
+		return array( 'id' => $post_id, 'updated' => true );
 	}
 
 	public static function get_popup_settings( array $input ): array {
+		$post_id = (int) $input['id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
 		return array(
-			'id'        => (int) $input['id'],
-			'triggers'  => get_post_meta( (int) $input['id'], '_elementor_popup_triggers', true ),
-			'display'   => get_post_meta( (int) $input['id'], '_elementor_popup_display', true ),
-			'timing'    => get_post_meta( (int) $input['id'], '_elementor_popup_timing', true ),
+			'id'        => $post_id,
+			'triggers'  => get_post_meta( $post_id, '_elementor_popup_triggers', true ),
+			'display'   => get_post_meta( $post_id, '_elementor_popup_display', true ),
+			'timing'    => get_post_meta( $post_id, '_elementor_popup_timing', true ),
 		);
 	}
 
