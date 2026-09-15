@@ -3,7 +3,7 @@
  * Plugin Name: MPC-ClearVibe-WP
  * Plugin URI:  https://wonders4you.com/
  * Description: Turns your WordPress site into an MCP server — 221+ abilities for AI agents like Claude, Devin, Cursor, and Codex to manage content, users, plugins, themes, and system operations securely.
- * Version:     0.8.0
+ * Version:     0.8.1
  * Author:      Tomasz Urban
  * Author URI:  https://wonders4you.com/
  * License:     GPL v2 or later
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'MPC_CLEARVIBE_WP_VERSION' ) ) {
-	define( 'MPC_CLEARVIBE_WP_VERSION', '0.8.0' );
+	define( 'MPC_CLEARVIBE_WP_VERSION', '0.8.1' );
 }
 
 if ( ! defined( 'MPC_CLEARVIBE_WP_FILE' ) ) {
@@ -93,6 +93,9 @@ function mpc_clearvibe_wp_includes(): void {
 		'class-mpc-clearvibe-wp-observability.php',
 		'class-mpc-clearvibe-wp-blocks.php',
 		'class-mpc-clearvibe-wp-snippets.php',
+		'class-mpc-clearvibe-wp-snippets-engine-wpcode.php',
+		'class-mpc-clearvibe-wp-snippets-engine-cs.php',
+		'class-mpc-clearvibe-wp-snippets-engine-wpcb.php',
 		'class-mpc-clearvibe-wp-compat.php',
 	);
 

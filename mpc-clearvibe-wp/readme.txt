@@ -7,7 +7,7 @@ Tags: mcp, abilities, ai, rest, mcp-adapter, content, users, plugins, claude, cu
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.8.0
+Stable tag: 0.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,11 @@ WordPress core requires HTTPS for application passwords. For local HTTP developm
 This plugin is provided "as is" and "as available", without warranty of any kind, express or implied. The authors, contributors and copyright holders are not liable for any damage, data loss, security incident or service interruption resulting from the use or inability to use this plugin. Use at your own risk. See the GNU General Public License for the full legal warranty disclaimer.
 
 == Changelog ==
+
+= 0.8.1 =
+* Refactor: For-Woo provider split into four domain classes (products, orders, customers, store) — the 6000-line monolith is gone.
+* Refactor: snippets provider split into per-engine classes (WPCode, Code Snippets, WPCodeBox 2) — adding a new engine no longer touches existing code.
+* No functional changes — all 604 integration tests pass.
 
 = 0.8.0 =
 * For-Breakdance add-on: 48 abilities — new bd-list-nodes (flat node list with paths/labels/classes) and bd-convert-element (whitelisted element conversion with dry-run reports).

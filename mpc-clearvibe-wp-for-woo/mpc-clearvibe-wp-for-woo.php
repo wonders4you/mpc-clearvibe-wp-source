@@ -40,6 +40,10 @@ function mpc_clearvibe_wp_woocommerce_boot(): void {
 	}
 
 	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-for-woo.php';
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-woo-products.php';
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-woo-orders.php';
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-woo-customers.php';
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-woo-store.php';
 
 	add_filter( 'mpc_clearvibe_wp_provider_groups', array( 'MPC_ClearVibe_WP_For_Woo', 'register_provider' ) );
 	add_filter( 'mpc_clearvibe_wp_categories', array( 'MPC_ClearVibe_WP_For_Woo', 'register_category' ) );
