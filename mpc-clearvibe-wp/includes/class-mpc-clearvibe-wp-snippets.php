@@ -665,7 +665,7 @@ class MPC_ClearVibe_WP_Snippets {
 			),
 			'execute_callback'    => array( __CLASS__, 'deactivate_snippet' ),
 			'permission_callback' => MPC_ClearVibe_WP_Loader::require_cap( 'manage_options' ),
-			'meta'                => self::meta( false, false, true ),
+			'meta'                => self::meta( false, true, true ),
 		);
 	}
 
@@ -844,11 +844,11 @@ class MPC_ClearVibe_WP_Snippets {
 			);
 		}
 
-		// PHP snippets must not include the <?php opening tag.
-		if ( 'php' === $type && preg_match( '/^\s*<\?(php\b|=)?/i', $code ) ) {
+		// PHP snippets (php and universal) must not include the <?php opening tag.
+		if ( in_array( $type, self::SERVER_EXEC_TYPES, true ) && preg_match( '/^\s*<\?(php\b|=)?/i', $code ) ) {
 			return new \WP_Error(
 				'simple_press_mpc_invalid_snippet_code',
-				__( 'PHP snippets must not include the <?php opening tag — WPCode adds the execution context. Resubmit the code without it.', 'mpc-clearvibe-wp' )
+				__( 'PHP snippets must not include the <?php opening tag — the engine adds the execution context. Resubmit the code without it.', 'mpc-clearvibe-wp' )
 			);
 		}
 
@@ -908,7 +908,13 @@ class MPC_ClearVibe_WP_Snippets {
 			return true;
 		}
 
-		$source = 'php' === $data['code_type'] ? "<?php\n" . $data['code'] : $data['code'];
+		// Prepend <?php for server-executed types (php and universal) so
+		// token_get_all parses the code as PHP, not inline HTML. Without
+		// this, universal snippets are treated as HTML and always pass
+		// validation — syntax errors surface as fatal errors at runtime.
+		$source = in_array( $data['code_type'], self::SERVER_EXEC_TYPES, true )
+			? "<?php\n" . $data['code']
+			: $data['code'];
 
 		try {
 			// phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.NoSilencedErrors.Discouraged -- Suppress E_COMPILE_WARNING; we rely on the thrown ParseError below.

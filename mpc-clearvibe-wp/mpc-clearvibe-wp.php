@@ -3,7 +3,7 @@
  * Plugin Name: MPC-ClearVibe-WP
  * Plugin URI:  https://wonders4you.com/
  * Description: Turns your WordPress site into an MCP server — 221+ abilities for AI agents like Claude, Devin, Cursor, and Codex to manage content, users, plugins, themes, and system operations securely.
- * Version:     0.8.1
+ * Version:     0.9.0
  * Author:      Tomasz Urban
  * Author URI:  https://wonders4you.com/
  * License:     GPL v2 or later
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'MPC_CLEARVIBE_WP_VERSION' ) ) {
-	define( 'MPC_CLEARVIBE_WP_VERSION', '0.8.1' );
+	define( 'MPC_CLEARVIBE_WP_VERSION', '0.9.0' );
 }
 
 if ( ! defined( 'MPC_CLEARVIBE_WP_FILE' ) ) {
@@ -66,6 +66,8 @@ function mpc_clearvibe_wp_includes(): void {
 	$includes = array(
 		'class-mpc-clearvibe-wp-security.php',
 		'class-mpc-clearvibe-wp-addon-security.php',
+		'class-mpc-clearvibe-wp-addon-provider.php',
+		'class-mpc-clearvibe-wp-design-lint.php',
 		'class-mpc-clearvibe-wp-adapter.php',
 		'class-mpc-clearvibe-wp-loader.php',
 		'class-mpc-clearvibe-wp-hello.php',
@@ -145,6 +147,13 @@ function mpc_clearvibe_wp_init(): void {
 	if ( class_exists( 'MPC_ClearVibe_WP_Jobs' ) ) {
 		MPC_ClearVibe_WP_Jobs::init();
 	}
+
+	// Transport-level gate for the MCP endpoint (mcp-adapter). Without these
+	// the adapter defaults to 'read', so any authenticated user — including
+	// subscribers — could open an MCP session and enumerate tools. Ability
+	// permission_callbacks still run per ability on top of this.
+	add_filter( 'mcp_adapter_default_transport_permission_user_capability', array( 'MPC_ClearVibe_WP_Security', 'transport_capability' ) );
+	add_filter( 'mcp_adapter_execute_ability_capability', array( 'MPC_ClearVibe_WP_Security', 'execute_capability' ) );
 }
 add_action( 'plugins_loaded', 'mpc_clearvibe_wp_init', 20 );
 

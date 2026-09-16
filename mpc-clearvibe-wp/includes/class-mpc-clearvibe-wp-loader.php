@@ -139,6 +139,8 @@ class MPC_ClearVibe_WP_Loader {
 	public static function init(): void {
 		self::seed_disabled_categories();
 		add_action( 'application_password_did_authenticate', array( 'MPC_ClearVibe_WP_Security', 'capture_application_password' ), 10, 2 );
+		add_filter( 'rest_authentication_errors', array( 'MPC_ClearVibe_WP_Security', 'gate_scoped_app_password_rest' ) );
+		add_filter( 'authenticate', array( 'MPC_ClearVibe_WP_Security', 'gate_scoped_app_password_xmlrpc' ), 100 );
 		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
 	}
@@ -318,7 +320,6 @@ class MPC_ClearVibe_WP_Loader {
 		}
 
 		if ( isset( $ability['input_schema'] ) && is_array( $ability['input_schema'] ) ) {
-			$ability['input_schema']['additionalProperties'] = true;
 			$ability['input_schema'] = self::ensure_schema_types( $ability['input_schema'] );
 		}
 		if ( isset( $ability['output_schema'] ) && is_array( $ability['output_schema'] ) ) {
@@ -556,9 +557,9 @@ class MPC_ClearVibe_WP_Loader {
 			);
 		}
 
-		// Allow confirmation / approval fields even if the original schema
-		// set additionalProperties to false.
-		$ability['input_schema']['additionalProperties'] = true;
+		// Confirmation / approval fields are declared in `properties` above,
+		// so a provider's `additionalProperties: false` still accepts them —
+		// while continuing to reject genuinely unknown input fields.
 
 		// Note: confirm_dangerous_action is NOT added to the required array.
 		// The Abilities API validates the input schema before calling the

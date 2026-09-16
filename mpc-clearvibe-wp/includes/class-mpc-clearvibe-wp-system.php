@@ -2396,6 +2396,7 @@ class MPC_ClearVibe_WP_System {
 			$query .= ' LIMIT ' . max( 1, min( 1000, $limit ) );
 		}
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query is a user-submitted read-only SQL statement, validated against forbidden keywords and protected tables above, with a forced LIMIT clause.
 		$results = $wpdb->get_results( $query, ARRAY_A );
 		if ( $wpdb->last_error ) {
 			return new \WP_Error( 'simple_press_mpc_query_error', $wpdb->last_error );
@@ -2471,8 +2472,8 @@ class MPC_ClearVibe_WP_System {
 				$colset[] = $wpdb->prepare( '%i LIKE %s', $col, '%' . $like . '%' );
 			}
 			$where  = implode( ' OR ', $colset );
-			$count_q = "SELECT COUNT(*) FROM `{$table}` WHERE {$where}";
-			$count  = (int) $wpdb->get_var( $count_q );
+			$count_q = "SELECT COUNT(*) FROM `{$table}` WHERE {$where}"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table validated against SHOW TABLES, $where built from $wpdb->prepare().
+			$count  = (int) $wpdb->get_var( $count_q ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
 			if ( $count > 0 ) {
 				$affected_tables[] = array( 'table' => $table, 'rows' => $count );
@@ -2481,6 +2482,7 @@ class MPC_ClearVibe_WP_System {
 				if ( ! $dry_run ) {
 					foreach ( $columns as $col ) {
 						$wpdb->query( $wpdb->prepare(
+							// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table validated against SHOW TABLES above.
 							"UPDATE `{$table}` SET %i = REPLACE(%i, %s, %s) WHERE %i LIKE %s",
 							$col, $col, $find, $replace, $col, '%' . $like . '%'
 						) );

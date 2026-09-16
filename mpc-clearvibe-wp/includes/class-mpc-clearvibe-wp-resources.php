@@ -27,7 +27,7 @@ class MPC_ClearVibe_WP_Resources {
 	 * @return array
 	 */
 	public static function get_abilities(): array {
-		return array(
+		$abilities = array(
 			'mpc-clearvibe-wp/resources-site-info'   => self::site_info_resource(),
 			'mpc-clearvibe-wp/resources-post'         => self::post_resource(),
 			'mpc-clearvibe-wp/resources-posts'        => self::posts_resource(),
@@ -41,6 +41,29 @@ class MPC_ClearVibe_WP_Resources {
 			'mpc-clearvibe-wp/resources-themes'       => self::themes_resource(),
 			'mpc-clearvibe-wp/resources-active-theme' => self::active_theme_resource(),
 		);
+
+		// MCP Adapter 0.6.x may pass null input when reading resources
+		// (especially static ones with no URI parameters). The Abilities
+		// API validates input_schema before the callback runs, so a strict
+		// `type: object` rejects null with ability_invalid_input. Accept
+		// null and array in addition to object — callbacks normalize to
+		// array() and handle missing parameters gracefully.
+		foreach ( $abilities as $name => &$ability ) {
+			if ( isset( $ability['input_schema'] ) && is_array( $ability['input_schema'] ) ) {
+				$ability['input_schema']['type'] = array( 'object', 'array', 'null' );
+			}
+			// Mark resources with {param} in URI as resource templates
+			// so the MCP adapter can register them as resourceTemplates
+			// (MCP spec) rather than static resources with literal {id}.
+			if ( isset( $ability['meta']['mcp']['uri'] ) ) {
+				$uri = $ability['meta']['mcp']['uri'];
+				if ( false !== strpos( $uri, '{' ) && false !== strpos( $uri, '}' ) ) {
+					$ability['meta']['mcp']['uriTemplate'] = true;
+				}
+			}
+		}
+
+		return $abilities;
 	}
 
 	/**

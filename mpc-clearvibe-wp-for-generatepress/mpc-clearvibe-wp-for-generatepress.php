@@ -47,6 +47,9 @@ function mpc_clearvibe_wp_for_gp_load(): void {
 	}
 
 	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-for-generatepress.php';
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-gp-settings.php';
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-gp-elements.php';
+	require_once __DIR__ . '/includes/class-mpc-clearvibe-wp-gp-tools.php';
 
 	// Register the provider with the core loader.
 	MPC_ClearVibe_WP_For_GeneratePress::init();

@@ -3,7 +3,7 @@ Contributors: wonders4you
 Tags: mcp, ai, breakdance, page-builder, model-context-protocol
 Requires at least: 6.9
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,3 +44,12 @@ MPC-ClearVibe-WP settings before an MCP client can use them.
 
 = Breakdance Maintenance (5) =
 * regenerate-css, clear-cache-all, get-cache-info, export-settings, import-settings
+
+== Changelog ==
+
+= 1.0.1 =
+* Fix: Breakdance 3.x detection — the load gate now runs at plugins_loaded:100 and recognizes __BREAKDANCE_VERSION / BREAKDANCE_MODE / Oxygen constants, with an active-plugins fallback. On earlier 1.0.0 builds the add-on silently never loaded and no bd-* abilities were registered. (Shipped under the same 1.0.0 version initially — this bump ensures updated copies actually carry the fix.)
+* If you applied the force-mpc-clearvibe-breakdance mu-plugin workaround, it can be removed after updating.
+
+= 1.0.0 =
+* Initial release: 48 abilities across 6 categories (templates, builder content/tree, global design, forms, maintenance).

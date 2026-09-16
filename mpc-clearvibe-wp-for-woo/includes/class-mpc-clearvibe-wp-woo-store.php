@@ -842,18 +842,31 @@ class MPC_ClearVibe_WP_Woo_Store extends MPC_ClearVibe_WP_For_Woo {
 		if ( ! is_array( $current ) ) {
 			$current = array();
 		}
-		// Block sensitive keys from being overwritten via MCP.
-		$blocked_keys = array( 'api_key', 'secret_key', 'client_secret', 'access_token' );
+		// Block sensitive keys from being overwritten via MCP. Use the same
+		// substring matching as get_settings redaction (key/secret/token/password)
+		// plus the explicit sensitive_gateway_keys() list, so credentials that
+		// are hidden on read cannot be written via MCP.
+		$sensitive = self::sensitive_gateway_keys();
+		$blocked   = array();
 		foreach ( $settings as $key => $value ) {
-			if ( in_array( $key, $blocked_keys, true ) ) {
+			$lower = strtolower( (string) $key );
+			$is_sensitive = in_array( $lower, $sensitive, true )
+				|| false !== stripos( $lower, 'key' )
+				|| false !== stripos( $lower, 'secret' )
+				|| false !== stripos( $lower, 'token' )
+				|| false !== stripos( $lower, 'password' );
+			if ( $is_sensitive ) {
+				$blocked[] = $key;
 				continue;
 			}
-			$current[ $key ] = $value;
+			// Sanitize values — strings via sanitize_text_field, arrays/objects passthrough.
+			$current[ $key ] = is_string( $value ) ? sanitize_text_field( $value ) : $value;
 		}
 		update_option( $option_key, $current );
 		return array(
 			'success' => true,
 			'group'   => $group,
+			'blocked' => $blocked,
 			'message' => __( 'Settings updated.', 'mpc-clearvibe-wp-for-woo' ),
 		);
 	}

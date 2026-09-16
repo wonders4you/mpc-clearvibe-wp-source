@@ -189,7 +189,7 @@ class MPC_ClearVibe_WP_Admin {
 				'loadLogsNonce'     => wp_create_nonce( 'spmc-load-logs' ),
 				'previewNonce'      => wp_create_nonce( 'spmc-preview-role' ),
 				'previewBanner'     => __( 'Preview only: showing abilities this role can call. Checkboxes still change the site for everyone.', 'mpc-clearvibe-wp' ),
-				'disabledCount'     => __( '%1$d / %2$d disabled', 'mpc-clearvibe-wp' ),
+				'disabledCount'     => /* translators: 1: number of disabled abilities, 2: total abilities */ __( '%1$d / %2$d disabled', 'mpc-clearvibe-wp' ),
 				'enableAllCats'     => __( 'Enable all categories', 'mpc-clearvibe-wp' ),
 				'disableAllCats'    => __( 'Disable all categories', 'mpc-clearvibe-wp' ),
 				'enableCategory'    => __( 'Enable this category', 'mpc-clearvibe-wp' ),
@@ -249,7 +249,7 @@ class MPC_ClearVibe_WP_Admin {
 	public static function sanitize_abilities( $input ): array {
 		// Form checkboxes mean "enabled". Invert to the stored disabled list.
 		if ( isset( $_POST['mpc_clearvibe_wp_enabled_abilities_posted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce first.
-			$raw     = isset( $_POST['mpc_clearvibe_wp_enabled_abilities'] ) ? wp_unslash( $_POST['mpc_clearvibe_wp_enabled_abilities'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$raw     = isset( $_POST['mpc_clearvibe_wp_enabled_abilities'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['mpc_clearvibe_wp_enabled_abilities'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$enabled = self::sanitize_ability_names( is_array( $raw ) ? $raw : array() );
 			return array_values( array_diff( self::all_ability_names(), $enabled ) );
 		}
@@ -297,7 +297,7 @@ class MPC_ClearVibe_WP_Admin {
 	 */
 	public static function sanitize_categories( $input ): array {
 		if ( isset( $_POST['mpc_clearvibe_wp_enabled_categories_posted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce first.
-			$raw     = isset( $_POST['mpc_clearvibe_wp_enabled_categories'] ) ? wp_unslash( $_POST['mpc_clearvibe_wp_enabled_categories'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$raw     = isset( $_POST['mpc_clearvibe_wp_enabled_categories'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['mpc_clearvibe_wp_enabled_categories'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$enabled = self::sanitize_category_slugs( is_array( $raw ) ? $raw : array() );
 			return array_values( array_diff( self::all_category_slugs(), $enabled ) );
 		}
@@ -531,8 +531,8 @@ class MPC_ClearVibe_WP_Admin {
 		if ( ! empty( $_POST['spmc_bot_full_access'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$scopes = array( '*' );
 		} else {
-			$categories = isset( $_POST['spmc_bot_categories'] ) ? wp_unslash( $_POST['spmc_bot_categories'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$abilities  = isset( $_POST['spmc_bot_abilities'] ) ? wp_unslash( $_POST['spmc_bot_abilities'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$categories = isset( $_POST['spmc_bot_categories'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['spmc_bot_categories'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$abilities  = isset( $_POST['spmc_bot_abilities'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['spmc_bot_abilities'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$scopes     = array_merge( (array) $categories, (array) $abilities );
 		}
 
@@ -1419,7 +1419,7 @@ class MPC_ClearVibe_WP_Admin {
 					printf(
 						/* translators: %d: matching row count */
 						esc_html__( 'Matching filters: %d.', 'mpc-clearvibe-wp' ),
-						$log_total
+						(int) $log_total
 					);
 				}
 				?>

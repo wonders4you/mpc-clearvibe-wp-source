@@ -172,8 +172,6 @@ class MPC_ClearVibe_WP_Woo_Customers extends MPC_ClearVibe_WP_For_Woo {
 		if ( '' !== $search ) {
 			$args['search'] = $search;
 		}
-		$customers = wc_get_orders( array_merge( $args, array( 'type' => 'shop_order' ) ) );
-		// Use WC_Customer_Query for customer listing.
 		$query = new \WC_Customer_Query( $args );
 		$raw   = $query->get_customers();
 		$items = array();

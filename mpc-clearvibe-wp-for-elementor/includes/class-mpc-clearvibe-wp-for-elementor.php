@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Elementor abilities provider.
  */
-class MPC_ClearVibe_WP_For_Elementor {
+class MPC_ClearVibe_WP_For_Elementor extends MPC_ClearVibe_WP_Addon_Provider {
 
 	const CATEGORY         = 'elementor';
 	const CATEGORY_KIT     = 'elementor-kit';
@@ -22,24 +22,10 @@ class MPC_ClearVibe_WP_For_Elementor {
 	const CATEGORY_MAINT   = 'elementor-maintenance';
 
 	/**
-	 * Initialize hooks.
+	 * Plugin text domain.
 	 */
-	public static function init(): void {
-		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_categories' ) );
-		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
-		add_filter( 'mpc_clearvibe_wp_provider_groups', array( __CLASS__, 'register_provider' ) );
-	}
-
-	/**
-	 * Add this class to the ClearVibe loader via filter (declarative, no
-	 * side-effect mutation of MPC_ClearVibe_WP_Loader::$groups).
-	 *
-	 * @param array<int, class-string> $groups Provider classes.
-	 * @return array<int, class-string>
-	 */
-	public static function register_provider( array $groups ): array {
-		$groups[] = __CLASS__;
-		return $groups;
+	protected static function text_domain(): string {
+		return 'mpc-clearvibe-wp-for-elementor';
 	}
 
 	/**
@@ -74,68 +60,7 @@ class MPC_ClearVibe_WP_For_Elementor {
 		);
 	}
 
-	/**
-	 * Register categories.
-	 */
-	public static function register_categories(): void {
-		if ( ! function_exists( 'wp_register_ability_category' ) ) { return; }
-		foreach ( self::get_categories() as $slug => $args ) {
-			if ( function_exists( 'wp_has_ability_category' ) && wp_has_ability_category( $slug ) ) { continue; }
-			wp_register_ability_category( $slug, array( 'label' => $args['label'], 'description' => $args['description'] ) );
-		}
-	}
-
 	private static function prefix(): string { return 'mpc-clearvibe-wp/elem-'; }
-
-	protected static function cap( string $capability ): callable {
-		return function () use ( $capability ): bool|WP_Error {
-			if ( ! current_user_can( $capability ) ) {
-				return new WP_Error( 'insufficient_permissions', sprintf( 'Requires %s capability.', $capability ), array( 'status' => 403 ) );
-			}
-			return true;
-		};
-	}
-
-	protected static function reg( string $name, string $label, string $description, string $category, array $input_props, callable $callback, string $cap = 'edit_posts' ): void {
-		$schema = array( 'type' => 'object', 'properties' => array() );
-		$required = array();
-		foreach ( $input_props as $key => $args ) {
-			$schema['properties'][ $key ] = array( 'type' => $args['type'] );
-			if ( ! empty( $args['required'] ) ) { $required[] = $key; }
-		}
-		if ( empty( $schema['properties'] ) ) {
-			$schema['properties'] = new stdClass();
-			$schema['additionalProperties'] = false;
-		}
-		if ( ! empty( $required ) ) { $schema['required'] = $required; }
-		MPC_ClearVibe_WP_Addon_Security::register_ability( $name, array(
-			'label'               => __( $label, 'mpc-clearvibe-wp-for-elementor' ),
-			'description'         => __( $description, 'mpc-clearvibe-wp-for-elementor' ),
-			'category'            => $category,
-			'permission_callback' => self::cap( $cap ),
-			'input_schema'        => $schema,
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => $callback,
-		) );
-	}
-
-	/**
-	 * Verify the post exists and the current user can edit it.
-	 * Returns WP_Post on success, error array on failure.
-	 *
-	 * @param int $post_id Post ID.
-	 * @return \WP_Post|array{error: string}
-	 */
-	private static function check_post_access( int $post_id ) {
-		$post = get_post( $post_id );
-		if ( ! $post ) {
-			return array( 'error' => 'Post not found.' );
-		}
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			return array( 'error' => 'You do not have permission to edit this post.' );
-		}
-		return $post;
-	}
 
 	/**
 	 * Get Elementor plugin instance.
@@ -434,6 +359,8 @@ class MPC_ClearVibe_WP_For_Elementor {
 	}
 
 	public static function get_template_type( array $input ): array {
+		$check = self::check_post_access( (int) $input['id'] );
+		if ( is_array( $check ) ) { return $check; }
 		$type = get_post_meta( (int) $input['id'], '_elementor_template_type', true );
 		return array( 'id' => (int) $input['id'], 'type' => $type );
 	}
@@ -656,12 +583,15 @@ class MPC_ClearVibe_WP_For_Elementor {
 	}
 
 	public static function list_elements( array $input ): array {
-		$data = get_post_meta( (int) $input['post_id'], '_elementor_data', true );
+		$post_id = (int) $input['post_id'];
+		$check   = self::check_post_access( $post_id );
+		if ( is_array( $check ) ) { return $check; }
+		$data = get_post_meta( $post_id, '_elementor_data', true );
 		$elements = array();
 		if ( is_array( $data ) ) {
 			self::extract_elements( $data, $elements );
 		}
-		return array( 'post_id' => (int) $input['post_id'], 'elements' => $elements, 'count' => count( $elements ) );
+		return array( 'post_id' => $post_id, 'elements' => $elements, 'count' => count( $elements ) );
 	}
 
 	protected static function extract_elements( array $data, array &$result ): void {

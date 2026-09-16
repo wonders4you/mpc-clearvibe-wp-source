@@ -74,6 +74,11 @@ class MPC_ClearVibe_WP_Elem_Data_Repository {
 
 	/**
 	 * Restore a backup by timestamp.
+	 *
+	 * After writing _elementor_data, the Elementor CSS cache is deleted so
+	 * the page re-renders with styles matching the restored tree. Without
+	 * this, the page would display stale CSS that doesn't match the
+	 * restored content.
 	 */
 	public static function restore( int $post_id, int $ts ): bool {
 		$data = get_post_meta( $post_id, self::BACKUP_META_PREFIX . $ts, true );
@@ -85,6 +90,13 @@ class MPC_ClearVibe_WP_Elem_Data_Repository {
 			return false;
 		}
 		update_post_meta( $post_id, '_elementor_data', $decoded );
+		// Regenerate CSS cache so the page matches the restored data.
+		if ( class_exists( '\Elementor\Plugin' ) ) {
+			$css = \Elementor\Plugin::instance()->css_file;
+			if ( $css && method_exists( $css, 'delete' ) ) {
+				$css->delete();
+			}
+		}
 		return true;
 	}
 

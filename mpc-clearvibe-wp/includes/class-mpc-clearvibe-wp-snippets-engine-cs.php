@@ -300,7 +300,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 		if ( '' === trim( $code ) ) {
 			return new \WP_Error( 'simple_press_mpc_invalid_snippet_code', __( 'Snippet code is empty.', 'mpc-clearvibe-wp' ) );
 		}
-		if ( 'php' === $type && preg_match( '/^\s*<\?(php\b|=)?/i', $code ) ) {
+		if ( in_array( $type, self::SERVER_EXEC_TYPES, true ) && preg_match( '/^\s*<\?(php\b|=)?/i', $code ) ) {
 			return new \WP_Error( 'simple_press_mpc_invalid_snippet_code', __( 'PHP snippets must not include the <?php opening tag — the engine adds the execution context.', 'mpc-clearvibe-wp' ) );
 		}
 		$title = isset( $params['title'] ) ? sanitize_text_field( (string) $params['title'] ) : ( $existing ? (string) $existing->name : '' );

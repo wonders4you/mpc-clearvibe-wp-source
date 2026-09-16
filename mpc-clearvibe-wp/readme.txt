@@ -7,7 +7,7 @@ Tags: mcp, abilities, ai, rest, mcp-adapter, content, users, plugins, claude, cu
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.8.1
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,13 @@ Three tabs for clean management:
 * **Abilities** — category cards with Enable/Disable buttons, Disable all/Enable all abilities per category, faded disabled grids, sticky save bar
 * **Settings** — audit logging, dry-run mode, approval flow for dangerous operations
 * **Audit log** — paginated audit log with filters (Load more, 20 at a time via AJAX)
+
+= Builder Add-ons — Field-Tested Status =
+
+* **For-Breakdance** — field-tested on a live production site (Breakdance 3.x, incl. detection fix, tree writes and backups)
+* **For-GeneratePress** — field-tested on a live site
+* **Divi 5** — core abilities field-tested on a Divi site (no dedicated add-on yet)
+* **For-Elementor** — not yet tested on a real site; treat its abilities as experimental
 
 = Categories =
 
@@ -151,6 +158,17 @@ WordPress core requires HTTPS for application passwords. For local HTTP developm
 This plugin is provided "as is" and "as available", without warranty of any kind, express or implied. The authors, contributors and copyright holders are not liable for any damage, data loss, security incident or service interruption resulting from the use or inability to use this plugin. Use at your own risk. See the GNU General Public License for the full legal warranty disclaimer.
 
 == Changelog ==
+
+= 0.9.0 =
+* Security release — all seven findings from the live-fire penetration test (S1–S8, documented in PENTEST.md) are fixed and covered by regression tests.
+* Security: internal `simple_press_mpc_*` options can no longer be read, written, or listed through the generic `options-*` abilities. Previously an MCP client could re-enable disabled categories, disable the audit log, or drop the approval requirement.
+* Security: the MCP transport now requires `manage_options` by default — low-privilege authenticated users can no longer open MCP sessions or enumerate tools. Both capabilities remain filterable (`mpc_clearvibe_wp_transport_capability`, `mpc_clearvibe_wp_execute_capability`).
+* Security: provider-declared `additionalProperties: false` input schemas are now enforced — unknown input fields are rejected with `ability_invalid_input` instead of being silently accepted.
+* Security: approved operations are bound to the requesting user — an approval token can no longer be consumed by a different account.
+* Security: scoped MCP bot passwords are now confined to the `/mcp/` endpoint — they can no longer call wp/v2 or XML-RPC, and can no longer mint themselves an unscoped application password (previously a one-request scope escape).
+* Security (from the audit branch): ACF/Elementor IDOR hardening, Woo credential-overwrite fix, WPCodeBox 2 fatal fix, per-object capability checks.
+* Compatibility: field-tested on Breakdance 3.x, GeneratePress and Divi 5 sites; the For-Elementor add-on is not yet site-tested.
+* Tests: 615 integration tests passing, including pentest regression coverage.
 
 = 0.8.1 =
 * Refactor: For-Woo provider split into four domain classes (products, orders, customers, store) — the 6000-line monolith is gone.

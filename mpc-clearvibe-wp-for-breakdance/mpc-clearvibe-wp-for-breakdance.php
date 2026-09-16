@@ -3,7 +3,7 @@
  * Plugin Name: MPC-ClearVibe-WP For-Breakdance
  * Plugin URI:  https://wonders4you.com/
  * Description: Exposes Breakdance page builder functionality (builder content/tree, templates, global settings, classes, presets, variables, forms, CSS cache) as MCP abilities for MPC-ClearVibe-WP.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      Tomasz Urban
  * Author URI:  https://wonders4you.com/
  * License:     GPL v2 or later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'MPC_CLEARVIBE_WP_FOR_BD_VERSION' ) ) {
-	define( 'MPC_CLEARVIBE_WP_FOR_BD_VERSION', '1.0.0' );
+	define( 'MPC_CLEARVIBE_WP_FOR_BD_VERSION', '1.0.1' );
 }
 
 /**

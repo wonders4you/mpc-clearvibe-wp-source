@@ -16,6 +16,10 @@ Abilities API, making it available to MCP clients.
 
 Requires: MPC-ClearVibe-WP (core plugin) + Elementor (free or Pro).
 
+**Status: not yet field-tested.** This add-on has not been exercised on a
+live production site — treat its abilities as experimental and report
+issues via GitHub.
+
 = Categories and abilities (52 total) =
 
 = Elementor (17) =

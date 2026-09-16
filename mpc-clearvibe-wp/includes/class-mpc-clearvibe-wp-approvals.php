@@ -448,6 +448,17 @@ class MPC_ClearVibe_WP_Approvals {
 			);
 		}
 
+		// The op is bound to the user who requested approval — an approved
+		// op id must not be consumable by a different account, even one with
+		// the same capability.
+		if ( (int) ( $op['user_id'] ?? 0 ) !== (int) get_current_user_id() ) {
+			return new \WP_Error(
+				'simple_press_mpc_op_user_mismatch',
+				__( 'Approval operation belongs to a different user.', 'mpc-clearvibe-wp' ),
+				array( 'cause' => 'approval_flow' )
+			);
+		}
+
 		if ( 'approved' !== ( $op['status'] ?? '' ) ) {
 			$status = (string) ( $op['status'] ?? 'unknown' );
 			return new \WP_Error(

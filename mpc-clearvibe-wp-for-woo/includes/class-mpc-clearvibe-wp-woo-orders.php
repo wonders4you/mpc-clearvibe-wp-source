@@ -493,6 +493,10 @@ class MPC_ClearVibe_WP_Woo_Orders extends MPC_ClearVibe_WP_For_Woo {
 
 	/**
 	 * Execute delete order note.
+	 *
+	 * Verifies the note belongs to the authorized order before deleting —
+	 * without this, a user with edit_shop_order on order A could delete a
+	 * note from order B by passing order_id=A, note_id=B_note.
 	 */
 	public static function delete_order_note( $input = null ): array|\WP_Error {
 		$input   = is_array( $input ) ? $input : array();
@@ -503,6 +507,11 @@ class MPC_ClearVibe_WP_Woo_Orders extends MPC_ClearVibe_WP_For_Woo {
 		$note_id = isset( $input['note_id'] ) ? (int) $input['note_id'] : 0;
 		if ( ! $note_id ) {
 			return new \WP_Error( 'mpc_clearvibe_wp_woo_missing_input', __( 'Note ID is required.', 'mpc-clearvibe-wp-for-woo' ) );
+		}
+		// Verify the note belongs to this order — prevents IDOR across orders.
+		$note = get_comment( $note_id );
+		if ( ! $note || (int) $note->comment_post_ID !== (int) $order->get_id() ) {
+			return new \WP_Error( 'mpc_clearvibe_wp_woo_not_found', __( 'Note not found for this order.', 'mpc-clearvibe-wp-for-woo' ) );
 		}
 		wc_delete_order_note( $note_id );
 		return array(

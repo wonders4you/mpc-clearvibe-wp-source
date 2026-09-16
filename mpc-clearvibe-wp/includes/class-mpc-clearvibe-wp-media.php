@@ -1091,7 +1091,7 @@ class MPC_ClearVibe_WP_Media {
 	 * @return string MIME type or empty string if unknown.
 	 */
 	private static function detect_mime_type( string $data, string $filename ): string {
-		$finfo = @finfo_open( FILEINFO_MIME_TYPE );
+		$finfo = finfo_open( FILEINFO_MIME_TYPE );
 		if ( false === $finfo ) {
 			return '';
 		}

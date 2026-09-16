@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * ACF abilities provider.
  */
-class MPC_ClearVibe_WP_For_ACF {
+class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 
 	const CATEGORY         = 'acf';
 	const CATEGORY_FIELDS  = 'acf-fields';
@@ -26,24 +26,10 @@ class MPC_ClearVibe_WP_For_ACF {
 	const MAX_BACKUPS   = 10;
 
 	/**
-	 * Initialize hooks.
+	 * Plugin text domain.
 	 */
-	public static function init(): void {
-		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_categories' ) );
-		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
-		add_filter( 'mpc_clearvibe_wp_provider_groups', array( __CLASS__, 'register_provider' ) );
-	}
-
-	/**
-	 * Add this class to the ClearVibe loader via filter (declarative, no
-	 * side-effect mutation of MPC_ClearVibe_WP_Loader::$groups).
-	 *
-	 * @param array<int, class-string> $groups Provider classes.
-	 * @return array<int, class-string>
-	 */
-	public static function register_provider( array $groups ): array {
-		$groups[] = __CLASS__;
-		return $groups;
+	protected static function text_domain(): string {
+		return 'mpc-clearvibe-wp-for-acf';
 	}
 
 	/**
@@ -101,67 +87,8 @@ class MPC_ClearVibe_WP_For_ACF {
 		);
 	}
 
-	/**
-	 * Register categories.
-	 */
-	public static function register_categories(): void {
-		if ( ! function_exists( 'wp_register_ability_category' ) ) {
-			return;
-		}
-		foreach ( self::get_categories() as $slug => $args ) {
-			if ( function_exists( 'wp_has_ability_category' ) && wp_has_ability_category( $slug ) ) {
-				continue;
-			}
-			wp_register_ability_category( $slug, array(
-				'label'       => $args['label'],
-				'description' => $args['description'],
-			) );
-		}
-	}
-
 	private static function prefix(): string {
 		return 'mpc-clearvibe-wp/acf-';
-	}
-
-	/**
-	 * Capability callback.
-	 */
-	protected static function cap( string $capability ): callable {
-		return function () use ( $capability ): bool|WP_Error {
-			if ( ! current_user_can( $capability ) ) {
-				return new WP_Error( 'insufficient_permissions', sprintf( 'Requires %s capability.', $capability ), array( 'status' => 403 ) );
-			}
-			return true;
-		};
-	}
-
-	/**
-	 * Register a single ability.
-	 */
-	protected static function reg( string $name, string $label, string $description, string $category, array $input_props, callable $callback, string $cap = 'edit_posts' ): void {
-		$schema = array( 'type' => 'object', 'properties' => array() );
-		$required = array();
-		foreach ( $input_props as $key => $args ) {
-			// "value"-style props may omit type — allow any scalar/array/object.
-			$type = $args['type'] ?? array( 'string', 'integer', 'number', 'boolean', 'array', 'object', 'null' );
-			$schema['properties'][ $key ] = array( 'type' => $type );
-			if ( ! empty( $args['required'] ) ) { $required[] = $key; }
-		}
-		if ( empty( $schema['properties'] ) ) {
-			$schema['properties'] = new stdClass();
-			$schema['additionalProperties'] = false;
-		}
-		if ( ! empty( $required ) ) { $schema['required'] = $required; }
-
-		MPC_ClearVibe_WP_Addon_Security::register_ability( $name, array(
-			'label'               => __( $label, 'mpc-clearvibe-wp-for-acf' ),
-			'description'         => __( $description, 'mpc-clearvibe-wp-for-acf' ),
-			'category'            => $category,
-			'permission_callback' => self::cap( $cap ),
-			'input_schema'        => $schema,
-			'output_schema'       => array( 'type' => 'object' ),
-			'execute_callback'    => $callback,
-		) );
 	}
 
 	/**
@@ -194,9 +121,9 @@ class MPC_ClearVibe_WP_For_ACF {
 		self::reg( $p . 'update-post-value', 'Update ACF post value', 'Updates a field value for a post (update_field).', self::CATEGORY_VALUES, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_post_value' ) );
 		self::reg( $p . 'delete-post-value', 'Delete ACF post value', 'Deletes a field value for a post.', self::CATEGORY_VALUES, array( 'post_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'delete_post_value' ) );
 		self::reg( $p . 'get-all-post-values', 'Get all ACF post values', 'Gets all ACF field values for a post.', self::CATEGORY_VALUES, array( 'post_id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_all_post_values' ) );
-		self::reg( $p . 'get-user-value', 'Get ACF user value', 'Gets a field value for a user.', self::CATEGORY_VALUES, array( 'user_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_user_value' ) );
+		self::reg( $p . 'get-user-value', 'Get ACF user value', 'Gets a field value for a user.', self::CATEGORY_VALUES, array( 'user_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_user_value' ), 'edit_users' );
 		self::reg( $p . 'update-user-value', 'Update ACF user value', 'Updates a field value for a user.', self::CATEGORY_VALUES, array( 'user_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_user_value' ), 'edit_users' );
-		self::reg( $p . 'get-term-value', 'Get ACF term value', 'Gets a field value for a term.', self::CATEGORY_VALUES, array( 'term_id' => array( 'type' => 'integer', 'required' => true ), 'taxonomy' => array( 'type' => 'string' ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_term_value' ) );
+		self::reg( $p . 'get-term-value', 'Get ACF term value', 'Gets a field value for a term.', self::CATEGORY_VALUES, array( 'term_id' => array( 'type' => 'integer', 'required' => true ), 'taxonomy' => array( 'type' => 'string' ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_term_value' ), 'manage_categories' );
 		self::reg( $p . 'update-term-value', 'Update ACF term value', 'Updates a field value for a term.', self::CATEGORY_VALUES, array( 'term_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_term_value' ), 'manage_categories' );
 		self::reg( $p . 'get-attachment-value', 'Get ACF attachment value', 'Gets a field value for an attachment.', self::CATEGORY_VALUES, array( 'attachment_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_attachment_value' ) );
 		self::reg( $p . 'update-attachment-value', 'Update ACF attachment value', 'Updates a field value for an attachment.', self::CATEGORY_VALUES, array( 'attachment_id' => array( 'type' => 'integer', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_attachment_value' ) );
@@ -205,7 +132,7 @@ class MPC_ClearVibe_WP_For_ACF {
 		self::reg( $p . 'list-options-pages', 'List ACF options pages', 'Lists all registered ACF options pages.', self::CATEGORY_OPTIONS, array(), array( __CLASS__, 'list_options_pages' ) );
 		self::reg( $p . 'get-options-page', 'Get ACF options page', 'Gets details of an options page by slug.', self::CATEGORY_OPTIONS, array( 'slug' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_options_page' ) );
 		self::reg( $p . 'create-options-page', 'Create ACF options page', 'Creates a new ACF options page (ACF Pro).', self::CATEGORY_OPTIONS, array( 'page_title' => array( 'type' => 'string', 'required' => true ), 'menu_title' => array( 'type' => 'string' ), 'menu_slug' => array( 'type' => 'string', 'required' => true ), 'capability' => array( 'type' => 'string' ), 'position' => array( 'type' => 'integer' ), 'parent_slug' => array( 'type' => 'string' ), 'icon_url' => array( 'type' => 'string' ), 'redirect' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'create_options_page' ), 'manage_options' );
-		self::reg( $p . 'get-options-value', 'Get ACF options page value', 'Gets a field value from an options page.', self::CATEGORY_OPTIONS, array( 'option_name' => array( 'type' => 'string', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_options_value' ) );
+		self::reg( $p . 'get-options-value', 'Get ACF options page value', 'Gets a field value from an options page.', self::CATEGORY_OPTIONS, array( 'option_name' => array( 'type' => 'string', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'get_options_value' ), 'manage_options' );
 		self::reg( $p . 'update-options-value', 'Update ACF options page value', 'Updates a field value on an options page.', self::CATEGORY_OPTIONS, array( 'option_name' => array( 'type' => 'string', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ), 'value' => array( 'required' => true ) ), array( __CLASS__, 'update_options_value' ), 'manage_options' );
 		self::reg( $p . 'delete-options-value', 'Delete ACF options page value', 'Deletes a field value from an options page.', self::CATEGORY_OPTIONS, array( 'option_name' => array( 'type' => 'string', 'required' => true ), 'field' => array( 'type' => 'string', 'required' => true ) ), array( __CLASS__, 'delete_options_value' ), 'manage_options' );
 	}
@@ -412,42 +339,53 @@ class MPC_ClearVibe_WP_For_ACF {
 
 	public static function get_post_value( array $input ): array {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
+		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		$value = get_field( $input['field'], (int) $input['post_id'] );
 		return array( 'field' => $input['field'], 'post_id' => (int) $input['post_id'], 'value' => $value );
 	}
 
 	public static function update_post_value( array $input ): array {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
+		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		$ok = update_field( $input['field'], $input['value'], (int) $input['post_id'] );
 		return array( 'field' => $input['field'], 'post_id' => (int) $input['post_id'], 'updated' => true );
 	}
 
 	public static function delete_post_value( array $input ): array {
 		if ( ! function_exists( 'delete_field' ) ) { return array( 'error' => 'delete_field() not available.' ); }
+		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		delete_field( $input['field'], (int) $input['post_id'] );
 		return array( 'field' => $input['field'], 'post_id' => (int) $input['post_id'], 'deleted' => true );
 	}
 
 	public static function get_all_post_values( array $input ): array {
 		if ( ! function_exists( 'get_fields' ) ) { return array( 'error' => 'get_fields() not available.' ); }
+		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		$values = get_fields( (int) $input['post_id'] );
 		return array( 'post_id' => (int) $input['post_id'], 'values' => $values );
 	}
 
 	public static function get_user_value( array $input ): array {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
+		if ( ! get_userdata( (int) $input['user_id'] ) ) { return array( 'error' => 'User not found.' ); }
 		$value = get_field( $input['field'], 'user_' . (int) $input['user_id'] );
 		return array( 'field' => $input['field'], 'user_id' => (int) $input['user_id'], 'value' => $value );
 	}
 
 	public static function update_user_value( array $input ): array {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
+		if ( ! get_userdata( (int) $input['user_id'] ) ) { return array( 'error' => 'User not found.' ); }
 		update_field( $input['field'], $input['value'], 'user_' . (int) $input['user_id'] );
 		return array( 'field' => $input['field'], 'user_id' => (int) $input['user_id'], 'updated' => true );
 	}
 
 	public static function get_term_value( array $input ): array {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
+		if ( ! term_exists( (int) $input['term_id'] ) ) { return array( 'error' => 'Term not found.' ); }
 		$selector = 'term_' . (int) $input['term_id'];
 		$value = get_field( $input['field'], $selector );
 		return array( 'field' => $input['field'], 'term_id' => (int) $input['term_id'], 'value' => $value );
@@ -455,18 +393,23 @@ class MPC_ClearVibe_WP_For_ACF {
 
 	public static function update_term_value( array $input ): array {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
+		if ( ! term_exists( (int) $input['term_id'] ) ) { return array( 'error' => 'Term not found.' ); }
 		update_field( $input['field'], $input['value'], 'term_' . (int) $input['term_id'] );
 		return array( 'field' => $input['field'], 'term_id' => (int) $input['term_id'], 'updated' => true );
 	}
 
 	public static function get_attachment_value( array $input ): array {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
+		$check = self::check_post_access( (int) $input['attachment_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		$value = get_field( $input['field'], (int) $input['attachment_id'] );
 		return array( 'field' => $input['field'], 'attachment_id' => (int) $input['attachment_id'], 'value' => $value );
 	}
 
 	public static function update_attachment_value( array $input ): array {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
+		$check = self::check_post_access( (int) $input['attachment_id'] );
+		if ( is_array( $check ) ) { return $check; }
 		update_field( $input['field'], $input['value'], (int) $input['attachment_id'] );
 		return array( 'field' => $input['field'], 'attachment_id' => (int) $input['attachment_id'], 'updated' => true );
 	}
