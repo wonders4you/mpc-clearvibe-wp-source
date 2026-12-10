@@ -1269,7 +1269,7 @@ class MPC_ClearVibe_WP_Security {
 		// option abilities. Writing them would allow re-enabling disabled
 		// categories, disabling the audit log or the approval requirement,
 		// or tampering with pending ops/jobs.
-		if ( 0 === strpos( $option, 'simple_press_mpc_' ) ) {
+		if ( 0 === strpos( $option, 'simple_press_mpc_' ) || 0 === strpos( $option, 'mpc_clearvibe_wp_' ) ) {
 			return false;
 		}
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.5 (Pre-release)
+
+- Security: internal options under the `mpc_clearvibe_wp_*` prefix are now blocked from the generic `options-*` abilities, same as `simple_press_mpc_*` — they were readable/writable through MCP (e.g. `mpc_clearvibe_wp_woo_customers_seeded`)
+
 ## 0.9.4 (Pre-release)
 
 - BREAKING: all WP_Error codes returned by abilities now use the `mpc_clearvibe_wp_*` prefix instead of legacy `simple_press_mpc_*` (177 distinct codes) — clients matching on error codes must update before upgrading. Internal option names and the audit table keep the old prefix on purpose (storage, not API)

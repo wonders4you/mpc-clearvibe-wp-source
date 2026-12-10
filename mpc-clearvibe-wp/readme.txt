@@ -7,7 +7,7 @@ Tags: mcp, abilities, ai, rest, mcp-adapter, content, users, plugins, claude, cu
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.9.4
+Stable tag: 0.9.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,9 @@ WordPress core requires HTTPS for application passwords. For local HTTP developm
 This plugin is provided "as is" and "as available", without warranty of any kind, express or implied. The authors, contributors and copyright holders are not liable for any damage, data loss, security incident or service interruption resulting from the use or inability to use this plugin. Use at your own risk. See the GNU General Public License for the full legal warranty disclaimer.
 
 == Changelog ==
+
+= 0.9.5 =
+* Security: internal options under the `mpc_clearvibe_wp_*` prefix are now blocked from the generic options-* abilities, same as `simple_press_mpc_*` — they were readable/writable through MCP (e.g. `mpc_clearvibe_wp_woo_customers_seeded`).
 
 = 0.9.4 =
 * BREAKING: all WP_Error codes returned by abilities now use the `mpc_clearvibe_wp_*` prefix instead of legacy `simple_press_mpc_*` (177 distinct codes). Clients matching on error codes must update before upgrading. Internal option names and the audit table keep the old prefix on purpose — they are storage, not API.
