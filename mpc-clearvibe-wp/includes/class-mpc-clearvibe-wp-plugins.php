@@ -552,14 +552,14 @@ class MPC_ClearVibe_WP_Plugins {
 		$file  = $input['file'] ?? '';
 
 		if ( ! $file ) {
-			return new \WP_Error( 'simple_press_mpc_missing_file', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_file', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		self::load_admin_files();
 
 		$plugins = get_plugins();
 		if ( ! isset( $plugins[ $file ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_plugin_not_found', __( 'Plugin not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_plugin_not_found', __( 'Plugin not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$active = get_option( 'active_plugins', array() );
@@ -617,7 +617,7 @@ class MPC_ClearVibe_WP_Plugins {
 		$plugin = $input['plugin'] ?? '';
 
 		if ( ! $plugin ) {
-			return new \WP_Error( 'simple_press_mpc_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		// Require either the global code-write opt-in or a manifest-gated
@@ -638,7 +638,7 @@ class MPC_ClearVibe_WP_Plugins {
 		$result   = $upgrader->upgrade( $plugin );
 
 		if ( true !== $result ) {
-			return new \WP_Error( 'simple_press_mpc_update_failed', __( 'Plugin update failed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_update_failed', __( 'Plugin update failed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$after_plugins = get_plugins();
@@ -646,12 +646,12 @@ class MPC_ClearVibe_WP_Plugins {
 		$after_version = $after_plugins[ $plugin ]['Version'] ?? '';
 
 		if ( empty( $after_plugins[ $plugin ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_update_failed', __( 'Plugin disappeared after update.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_update_failed', __( 'Plugin disappeared after update.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $before_version && $after_version && version_compare( $after_version, $before_version, '<=' ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_update_version_mismatch',
+				'mpc_clearvibe_wp_update_version_mismatch',
 				/* translators: 1: before version, 2: after version */
 				sprintf( __( 'Plugin version did not advance (%1$s -> %2$s).', 'mpc-clearvibe-wp' ), $before_version, $after_version )
 			);
@@ -659,7 +659,7 @@ class MPC_ClearVibe_WP_Plugins {
 
 		if ( $before_active !== $after_active ) {
 			return new \WP_Error(
-				'simple_press_mpc_update_activation_mismatch',
+				'mpc_clearvibe_wp_update_activation_mismatch',
 				$after_active
 					? __( 'Plugin became active after update unexpectedly.', 'mpc-clearvibe-wp' )
 					: __( 'Plugin became inactive after update unexpectedly.', 'mpc-clearvibe-wp' )
@@ -688,15 +688,15 @@ class MPC_ClearVibe_WP_Plugins {
 		self::load_admin_files();
 
 		if ( ! $plugin ) {
-			return new \WP_Error( 'simple_press_mpc_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $plugin === MPC_ClearVibe_WP_Security::plugin_basename() ) {
-			return new \WP_Error( 'simple_press_mpc_cannot_delete_self', __( 'This plugin cannot be deleted through MCP.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_cannot_delete_self', __( 'This plugin cannot be deleted through MCP.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( is_plugin_active( $plugin ) ) {
-			return new \WP_Error( 'simple_press_mpc_plugin_active', __( 'Cannot delete an active plugin.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_plugin_active', __( 'Cannot delete an active plugin.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = delete_plugins( array( $plugin ) );
@@ -723,7 +723,7 @@ class MPC_ClearVibe_WP_Plugins {
 		self::load_admin_files();
 
 		if ( ! $plugin ) {
-			return new \WP_Error( 'simple_press_mpc_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = activate_plugin( $plugin );
@@ -750,11 +750,11 @@ class MPC_ClearVibe_WP_Plugins {
 		self::load_admin_files();
 
 		if ( ! $plugin ) {
-			return new \WP_Error( 'simple_press_mpc_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $plugin === MPC_ClearVibe_WP_Security::plugin_basename() ) {
-			return new \WP_Error( 'simple_press_mpc_cannot_deactivate_self', __( 'This plugin cannot be deactivated through MCP.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_cannot_deactivate_self', __( 'This plugin cannot be deactivated through MCP.', 'mpc-clearvibe-wp' ) );
 		}
 
 		deactivate_plugins( array( $plugin ) );
@@ -779,7 +779,7 @@ class MPC_ClearVibe_WP_Plugins {
 		self::load_admin_files();
 
 		if ( $deactivate === MPC_ClearVibe_WP_Security::plugin_basename() ) {
-			return new \WP_Error( 'simple_press_mpc_cannot_deactivate_self', __( 'This plugin cannot be deactivated through MCP.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_cannot_deactivate_self', __( 'This plugin cannot be deactivated through MCP.', 'mpc-clearvibe-wp' ) );
 		}
 
 		deactivate_plugins( array( $deactivate ) );
@@ -806,7 +806,7 @@ class MPC_ClearVibe_WP_Plugins {
 		$source = $input['source'] ?? '';
 
 		if ( ! $source ) {
-			return new \WP_Error( 'simple_press_mpc_missing_source', __( 'Plugin source is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_source', __( 'Plugin source is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$resolved = MPC_ClearVibe_WP_Security::resolve_zip_source( $source );
@@ -829,18 +829,18 @@ class MPC_ClearVibe_WP_Plugins {
 		$file_name = $input['file_name'] ?? 'uploaded-plugin.zip';
 
 		if ( ! $zip_data ) {
-			return new \WP_Error( 'simple_press_mpc_missing_zip', __( 'ZIP data is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_zip', __( 'ZIP data is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$decoded = base64_decode( $zip_data, true );
 		if ( false === $decoded ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_base64', __( 'Invalid base64 data.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_base64', __( 'Invalid base64 data.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$max_bytes = MPC_ClearVibe_WP_Security::max_zip_bytes();
 		if ( strlen( $decoded ) > $max_bytes ) {
 			return new \WP_Error(
-				'simple_press_mpc_zip_too_large',
+				'mpc_clearvibe_wp_zip_too_large',
 				/* translators: %s: human-readable size limit */
 				sprintf( __( 'ZIP file exceeds the %s limit.', 'mpc-clearvibe-wp' ), size_format( $max_bytes ) )
 			);
@@ -848,12 +848,12 @@ class MPC_ClearVibe_WP_Plugins {
 
 		$safe_name = sanitize_file_name( $file_name );
 		if ( ! str_ends_with( strtolower( $safe_name ), '.zip' ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_zip_name', __( 'File name must end with .zip.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_zip_name', __( 'File name must end with .zip.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$temp_file = trailingslashit( get_temp_dir() ) . $safe_name;
 		if ( false === file_put_contents( $temp_file, $decoded ) ) {
-			return new \WP_Error( 'simple_press_mpc_write_failed', __( 'Could not write temporary plugin file.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_write_failed', __( 'Could not write temporary plugin file.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$zip = MPC_ClearVibe_WP_Security::assert_zip_file( $temp_file );
@@ -926,7 +926,7 @@ class MPC_ClearVibe_WP_Plugins {
 		$slug  = $input['slug'] ?? '';
 
 		if ( ! $slug ) {
-			return new \WP_Error( 'simple_press_mpc_missing_slug', __( 'Plugin slug is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_slug', __( 'Plugin slug is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! function_exists( 'plugins_api' ) ) {
@@ -947,7 +947,7 @@ class MPC_ClearVibe_WP_Plugins {
 
 		$download_link = $api->download_link ?? '';
 		if ( ! $download_link ) {
-			return new \WP_Error( 'simple_press_mpc_no_download', __( 'No download link found for plugin.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_download', __( 'No download link found for plugin.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$temp = MPC_ClearVibe_WP_Security::download_limited_file( $download_link, MPC_ClearVibe_WP_Security::max_zip_bytes() );
@@ -1004,7 +1004,7 @@ class MPC_ClearVibe_WP_Plugins {
 			return $result;
 		}
 
-		return new \WP_Error( 'simple_press_mpc_install_failed', __( 'Plugin installation failed.', 'mpc-clearvibe-wp' ) );
+		return new \WP_Error( 'mpc_clearvibe_wp_install_failed', __( 'Plugin installation failed.', 'mpc-clearvibe-wp' ) );
 	}
 
 	/**
@@ -1133,14 +1133,14 @@ class MPC_ClearVibe_WP_Plugins {
 		$enabled = isset( $input['enabled'] ) ? (bool) $input['enabled'] : false;
 
 		if ( ! $plugin ) {
-			return new \WP_Error( 'simple_press_mpc_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_plugin', __( 'Plugin file is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		self::load_admin_files();
 
 		$plugins = get_plugins();
 		if ( ! isset( $plugins[ $plugin ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_plugin_not_found', __( 'Plugin not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_plugin_not_found', __( 'Plugin not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$auto_updates = (array) get_site_option( 'auto_update_plugins', array() );

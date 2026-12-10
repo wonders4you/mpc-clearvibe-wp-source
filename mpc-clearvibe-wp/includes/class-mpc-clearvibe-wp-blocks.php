@@ -1112,7 +1112,7 @@ class MPC_ClearVibe_WP_Blocks {
 
 		$registry = \WP_Block_Patterns_Registry::get_instance();
 		if ( ! $registry->is_registered( $name ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Block pattern not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Block pattern not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$pattern = $registry->get_registered( $name );
@@ -1144,12 +1144,12 @@ class MPC_ClearVibe_WP_Blocks {
 		$keywords    = isset( $input['keywords'] ) ? array_map( 'sanitize_text_field', (array) $input['keywords'] ) : array();
 
 		if ( ! $name || ! $title || ! $content ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Name, title, and content are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Name, title, and content are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$registry = \WP_Block_Patterns_Registry::get_instance();
 		if ( $registry->is_registered( $name ) ) {
-			return new \WP_Error( 'simple_press_mpc_exists', __( 'Pattern already exists.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_exists', __( 'Pattern already exists.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$props = array(
@@ -1186,7 +1186,7 @@ class MPC_ClearVibe_WP_Blocks {
 
 		$registry = \WP_Block_Patterns_Registry::get_instance();
 		if ( ! $registry->is_registered( $name ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Block pattern not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Block pattern not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		unregister_block_pattern( $name );
@@ -1281,12 +1281,12 @@ class MPC_ClearVibe_WP_Blocks {
 		$id    = sanitize_text_field( $input['id'] ?? '' );
 
 		if ( ! $id ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Template ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Template ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$template = get_block_template( $id, 'wp_template' );
 		if ( ! $template ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Block template not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Block template not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -1315,7 +1315,7 @@ class MPC_ClearVibe_WP_Blocks {
 		$post_type   = sanitize_text_field( $input['post_type'] ?? '' );
 
 		if ( ! $slug || ! $content ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Slug and content are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Slug and content are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$gate = self::design_gate( $content, $input );
@@ -1366,12 +1366,12 @@ class MPC_ClearVibe_WP_Blocks {
 		$title   = isset( $input['title'] ) ? sanitize_text_field( $input['title'] ) : null;
 
 		if ( ! $id ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Template ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Template ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$post = self::find_template_post( 'wp_template', $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Block template not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Block template not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( null !== $content ) {
@@ -1415,12 +1415,12 @@ class MPC_ClearVibe_WP_Blocks {
 		$id    = sanitize_text_field( $input['id'] ?? '' );
 
 		if ( ! $id ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Template ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Template ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$post = self::find_template_post( 'wp_template', $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Block template not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Block template not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		wp_delete_post( $post->ID, true );
@@ -1484,18 +1484,18 @@ class MPC_ClearVibe_WP_Blocks {
 		$id    = sanitize_text_field( $input['id'] ?? '' );
 
 		if ( ! $id ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Template part ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Template part ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$parts = explode( '//', $id );
 		if ( 2 !== count( $parts ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_id', __( 'Invalid ID format. Expected theme//slug.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_id', __( 'Invalid ID format. Expected theme//slug.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$template = get_block_template( $id, 'wp_template_part' );
 
 		if ( ! $template ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Template part not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Template part not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -1522,7 +1522,7 @@ class MPC_ClearVibe_WP_Blocks {
 		$area    = sanitize_text_field( $input['area'] ?? '' );
 
 		if ( ! $slug || ! $content ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Slug and content are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Slug and content are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$gate = self::design_gate( $content, $input );
@@ -1567,12 +1567,12 @@ class MPC_ClearVibe_WP_Blocks {
 		$title   = isset( $input['title'] ) ? sanitize_text_field( $input['title'] ) : null;
 
 		if ( ! $id ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Template part ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Template part ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$post = self::find_template_post( 'wp_template_part', $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Template part not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Template part not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( null !== $content ) {
@@ -1640,12 +1640,12 @@ class MPC_ClearVibe_WP_Blocks {
 		$id    = sanitize_text_field( $input['id'] ?? '' );
 
 		if ( ! $id ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Template part ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Template part ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$post = self::find_template_post( 'wp_template_part', $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Template part not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Template part not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		wp_delete_post( $post->ID, true );
@@ -1703,7 +1703,7 @@ class MPC_ClearVibe_WP_Blocks {
 
 		$post = get_post( $id );
 		if ( ! $post || 'wp_block' !== $post->post_type ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Reusable block not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Reusable block not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -1727,7 +1727,7 @@ class MPC_ClearVibe_WP_Blocks {
 		$content = $input['content'] ?? '';
 
 		if ( ! $title || ! $content ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Title and content are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Title and content are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$post_id = wp_insert_post(
@@ -1764,7 +1764,7 @@ class MPC_ClearVibe_WP_Blocks {
 
 		$post = get_post( $id );
 		if ( ! $post || 'wp_block' !== $post->post_type ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Reusable block not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Reusable block not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$post_data = array( 'ID' => $id );
@@ -1799,7 +1799,7 @@ class MPC_ClearVibe_WP_Blocks {
 
 		$post = get_post( $id );
 		if ( ! $post || 'wp_block' !== $post->post_type ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Reusable block not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Reusable block not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		wp_delete_post( $id, true );
@@ -1865,7 +1865,7 @@ class MPC_ClearVibe_WP_Blocks {
 		$styles = $input['styles'] ?? array();
 
 		if ( ! is_array( $styles ) || empty( $styles ) ) {
-			return new \WP_Error( 'simple_press_mpc_missing_input', __( 'Styles object is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_input', __( 'Styles object is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$theme = wp_get_theme()->get_stylesheet();

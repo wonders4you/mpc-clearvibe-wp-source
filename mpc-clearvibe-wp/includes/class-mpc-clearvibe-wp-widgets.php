@@ -431,7 +431,7 @@ class MPC_ClearVibe_WP_Widgets {
 		$index       = isset( $input['index'] ) ? (int) $input['index'] : null;
 
 		if ( ! $sidebar || ! $widget_base ) {
-			return new \WP_Error( 'simple_press_mpc_missing_args', __( 'Sidebar and widget base are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_args', __( 'Sidebar and widget base are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! function_exists( 'retrieve_widgets' ) ) {
@@ -440,12 +440,12 @@ class MPC_ClearVibe_WP_Widgets {
 
 		global $wp_registered_sidebars;
 		if ( empty( $wp_registered_sidebars[ $sidebar ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Sidebar not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Sidebar not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$widget_base = sanitize_key( $widget_base );
 		if ( ! self::widget_base_exists( $widget_base ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Widget type not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Widget type not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$sidebars = get_option( 'sidebars_widgets', array() );
@@ -496,12 +496,12 @@ class MPC_ClearVibe_WP_Widgets {
 		$widget_id = $input['widget_id'] ?? '';
 
 		if ( ! $sidebar || ! $widget_id ) {
-			return new \WP_Error( 'simple_press_mpc_missing_args', __( 'Sidebar and widget ID are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_args', __( 'Sidebar and widget ID are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$sidebars = get_option( 'sidebars_widgets', array() );
 		if ( ! is_array( $sidebars ) || ! isset( $sidebars[ $sidebar ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Sidebar not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Sidebar not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$sidebars[ $sidebar ] = array_values( array_diff( $sidebars[ $sidebar ], array( $widget_id ) ) );
@@ -525,7 +525,7 @@ class MPC_ClearVibe_WP_Widgets {
 		$widget_data = $input['widget_data'] ?? array();
 
 		if ( ! $widget_id ) {
-			return new \WP_Error( 'simple_press_mpc_missing_widget_id', __( 'Widget ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_widget_id', __( 'Widget ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$parts = explode( '-', $widget_id );
@@ -533,7 +533,7 @@ class MPC_ClearVibe_WP_Widgets {
 		$base  = implode( '-', $parts );
 
 		if ( ! $base || $index < 1 ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_widget_id', __( 'Invalid widget ID.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_widget_id', __( 'Invalid widget ID.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$option = get_option( 'widget_' . $base, array() );

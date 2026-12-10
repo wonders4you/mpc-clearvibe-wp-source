@@ -26,7 +26,7 @@ class MPC_ClearVibe_WP_Taxonomy {
 	 *
 	 * @var string
 	 */
-	const TAX_OPTION = 'simple_press_mpc_taxonomies';
+	const TAX_OPTION = 'mpc_clearvibe_wp_taxonomies';
 
 	/**
 	 * Re-apply stored associations and custom taxonomies on every request.
@@ -433,16 +433,16 @@ class MPC_ClearVibe_WP_Taxonomy {
 		$post_type = $input['post_type'] ?? '';
 
 		if ( ! taxonomy_exists( $taxonomy ) ) {
-			return new \WP_Error( 'simple_press_mpc_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! post_type_exists( $post_type ) ) {
-			return new \WP_Error( 'simple_press_mpc_post_type_not_found', __( 'Post type not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_post_type_not_found', __( 'Post type not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$tax_obj = get_taxonomy( $taxonomy );
 		if ( ! $tax_obj ) {
-			return new \WP_Error( 'simple_press_mpc_taxonomy_invalid', __( 'Invalid taxonomy.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_taxonomy_invalid', __( 'Invalid taxonomy.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! is_array( $tax_obj->object_type ) || ! in_array( $post_type, $tax_obj->object_type, true ) ) {
@@ -486,16 +486,16 @@ class MPC_ClearVibe_WP_Taxonomy {
 		$post_type = $input['post_type'] ?? '';
 
 		if ( ! taxonomy_exists( $taxonomy ) ) {
-			return new \WP_Error( 'simple_press_mpc_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! post_type_exists( $post_type ) ) {
-			return new \WP_Error( 'simple_press_mpc_post_type_not_found', __( 'Post type not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_post_type_not_found', __( 'Post type not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = unregister_taxonomy_for_object_type( $taxonomy, $post_type );
 		if ( ! $result ) {
-			return new \WP_Error( 'simple_press_mpc_disassociate_failed', __( 'Failed to disassociate taxonomy.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_disassociate_failed', __( 'Failed to disassociate taxonomy.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$map = get_option( self::MAP_OPTION, array() );
@@ -530,11 +530,11 @@ class MPC_ClearVibe_WP_Taxonomy {
 		$object_type = $input['object_type'] ?? 'post';
 
 		if ( '' === $taxonomy || strlen( $taxonomy ) > 32 ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_taxonomy', __( 'Invalid taxonomy slug.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_taxonomy', __( 'Invalid taxonomy slug.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( taxonomy_exists( $taxonomy ) ) {
-			return new \WP_Error( 'simple_press_mpc_taxonomy_exists', __( 'Taxonomy already exists.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_taxonomy_exists', __( 'Taxonomy already exists.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( is_string( $object_type ) ) {
@@ -551,7 +551,7 @@ class MPC_ClearVibe_WP_Taxonomy {
 		foreach ( $object_type as $type ) {
 			if ( ! post_type_exists( $type ) ) {
 				return new \WP_Error(
-					'simple_press_mpc_post_type_not_found',
+					'mpc_clearvibe_wp_post_type_not_found',
 					sprintf(
 						/* translators: %s: post type slug. */
 						__( 'Post type %s not found.', 'mpc-clearvibe-wp' ),
@@ -613,12 +613,12 @@ class MPC_ClearVibe_WP_Taxonomy {
 		$taxonomy = isset( $input['taxonomy'] ) ? sanitize_key( $input['taxonomy'] ) : '';
 
 		if ( '' === $taxonomy ) {
-			return new \WP_Error( 'simple_press_mpc_missing_taxonomy', __( 'Taxonomy slug is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_taxonomy', __( 'Taxonomy slug is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$stored = get_option( self::TAX_OPTION, array() );
 		if ( ! is_array( $stored ) || ! isset( $stored[ $taxonomy ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_managed', __( 'This taxonomy was not created by this plugin.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_managed', __( 'This taxonomy was not created by this plugin.', 'mpc-clearvibe-wp' ) );
 		}
 
 		unregister_taxonomy( $taxonomy );
@@ -657,11 +657,11 @@ class MPC_ClearVibe_WP_Taxonomy {
 		$taxonomy = isset( $input['taxonomy'] ) ? sanitize_key( $input['taxonomy'] ) : '';
 
 		if ( $post_id <= 0 || ! get_post( $post_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( '' === $taxonomy || ! taxonomy_exists( $taxonomy ) ) {
-			return new \WP_Error( 'simple_press_mpc_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$terms = wp_get_object_terms( $post_id, $taxonomy );
@@ -698,24 +698,24 @@ class MPC_ClearVibe_WP_Taxonomy {
 		$target_id = isset( $input['target_id'] ) ? (int) $input['target_id'] : 0;
 
 		if ( $source_id <= 0 || $target_id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_ids', __( 'Source and target term IDs are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_ids', __( 'Source and target term IDs are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $source_id === $target_id ) {
-			return new \WP_Error( 'simple_press_mpc_same_term', __( 'Source and target terms must be different.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_same_term', __( 'Source and target terms must be different.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$source = get_term( $source_id );
 		$target = get_term( $target_id );
 		if ( ! $source || is_wp_error( $source ) ) {
-			return new \WP_Error( 'simple_press_mpc_source_not_found', __( 'Source term not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_source_not_found', __( 'Source term not found.', 'mpc-clearvibe-wp' ) );
 		}
 		if ( ! $target || is_wp_error( $target ) ) {
-			return new \WP_Error( 'simple_press_mpc_target_not_found', __( 'Target term not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_target_not_found', __( 'Target term not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $source->taxonomy !== $target->taxonomy ) {
-			return new \WP_Error( 'simple_press_mpc_taxonomy_mismatch', __( 'Source and target terms must belong to the same taxonomy.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_taxonomy_mismatch', __( 'Source and target terms must belong to the same taxonomy.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$taxonomy = $source->taxonomy;

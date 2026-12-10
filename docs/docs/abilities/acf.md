@@ -1,6 +1,6 @@
 # ACF Abilities (30)
 
-The For-ACF add-on adds 30 abilities across 4 categories. All abilities are prefixed with `mpc-clearvibe-wp/acf-`. Categories are **enabled by default**.
+The For-ACF add-on adds 30 abilities across 4 categories. All abilities are prefixed with `mpc-clearvibe-wp/acf-`. All categories are **disabled by default** on new installs (sites that already saved category settings keep them).
 
 ## Categories
 

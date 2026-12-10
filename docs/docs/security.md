@@ -17,7 +17,7 @@ MPC ClearVibe WP gives AI agents the ability to read and modify your WordPress s
 
 ## Disabled-by-Default Categories
 
-Categories that can install code, execute code, or perform dangerous system operations start disabled:
+Categories that can install code, execute code, perform dangerous system operations, or rewrite builder/theme data start disabled on new installs (a site that already saved its category settings keeps them):
 
 - **Plugins** — install/delete code
 - **System** — system operations, DB queries, core updates
@@ -25,6 +25,9 @@ Categories that can install code, execute code, or perform dangerous system oper
 - **WooCommerce** — store management
 - **WooCommerce customers** — personal data (GDPR)
 - **Breakdance** (all 6 categories) — builder content and global design
+- **GeneratePress** (all 17 categories) — theme settings, Elements, custom CSS
+- **ACF** (all 4 categories) — field groups and field values
+- **Elementor** (all 6 categories) — builder content, kit, site maintenance
 - **CLI** — shell command execution
 
 When an AI client tries to use a disabled ability, it gets a helpful message:
@@ -63,7 +66,7 @@ Certain abilities are marked as "dangerous" and require explicit confirmation be
 ### How confirmation works
 
 1. The AI client calls a dangerous ability without a confirmation token.
-2. The plugin returns an error: `simple_press_mpc_confirmation_required` with instructions.
+2. The plugin returns an error: `mpc_clearvibe_wp_confirmation_required` with instructions.
 3. The AI client retries with `confirm_dangerous_action` set to the ability name (e.g. `"mpc-clearvibe-wp/plugins-delete"`).
 4. The ability executes.
 
@@ -98,7 +101,7 @@ You can enable **"Require admin approval for dangerous abilities"** in Settings 
 
 ## Per-Post Write Locks
 
-When an AI client writes to a post, the plugin acquires a short-lived lock (30 seconds by default) on that post. If another client tries to write to the same post while the lock is held, it gets a `simple_press_mpc_post_locked` error. This prevents concurrent edits from corrupting content.
+When an AI client writes to a post, the plugin acquires a short-lived lock (30 seconds by default) on that post. If another client tries to write to the same post while the lock is held, it gets a `mpc_clearvibe_wp_post_locked` error. This prevents concurrent edits from corrupting content.
 
 ## Content Write Preflight and Builder Guard
 

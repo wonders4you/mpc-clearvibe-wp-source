@@ -179,12 +179,12 @@ class MPC_ClearVibe_WP_Security {
 	 */
 	public static function assert_post_type_allowed( string $post_type ) {
 		if ( ! post_type_exists( $post_type ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_post_type', __( 'Post type not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_post_type', __( 'Post type not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! self::is_post_type_allowed( $post_type ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_post_type_blocked',
+				'mpc_clearvibe_wp_post_type_blocked',
 				__( 'This post type cannot be managed through content abilities.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -220,7 +220,7 @@ class MPC_ClearVibe_WP_Security {
 	public static function assert_can_assign_role( string $role ) {
 		$role_obj = get_role( $role );
 		if ( ! $role_obj ) {
-			return new \WP_Error( 'simple_press_mpc_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		foreach ( $role_obj->capabilities as $cap => $granted ) {
@@ -230,7 +230,7 @@ class MPC_ClearVibe_WP_Security {
 			$check = self::assert_can_grant_cap( (string) $cap );
 			if ( is_wp_error( $check ) ) {
 				return new \WP_Error(
-					'simple_press_mpc_cannot_assign_role',
+					'mpc_clearvibe_wp_cannot_assign_role',
 					__( 'You cannot assign a role that has capabilities you do not have.', 'mpc-clearvibe-wp' )
 				);
 			}
@@ -248,12 +248,12 @@ class MPC_ClearVibe_WP_Security {
 	public static function assert_can_grant_cap( string $cap ) {
 		$cap = sanitize_key( $cap );
 		if ( '' === $cap ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_cap', __( 'Capability is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_cap', __( 'Capability is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! current_user_can( $cap ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_cannot_grant_cap',
+				'mpc_clearvibe_wp_cannot_grant_cap',
 				__( 'You cannot grant a capability you do not have.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -573,7 +573,7 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		return new \WP_Error(
-			'simple_press_mpc_invalid_page_template',
+			'mpc_clearvibe_wp_invalid_page_template',
 			/* translators: %s: template slug */
 			sprintf( __( 'Page template "%s" is not registered.', 'mpc-clearvibe-wp' ), $template )
 		);
@@ -674,7 +674,7 @@ class MPC_ClearVibe_WP_Security {
 			$existing_op = isset( $parts[2] ) ? (string) $parts[2] : 'a write operation';
 			if ( time() - $time < $limit ) {
 				return new \WP_Error(
-					'simple_press_mpc_post_locked',
+					'mpc_clearvibe_wp_post_locked',
 					/* translators: 1: post ID, 2: operation name */
 					sprintf( __( 'Post %1$d is already being modified by %2$s. Retry after the current write completes; do not run concurrent patch calls against the same post.', 'mpc-clearvibe-wp' ), $post_id, $existing_op )
 				);
@@ -816,7 +816,7 @@ class MPC_ClearVibe_WP_Security {
 
 		if ( self::post_has_builder_content( $post_id ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_builder_content_guard',
+				'mpc_clearvibe_wp_builder_content_guard',
 				__( 'This post contains page-builder markup. Use content_write_mode=full_rebuild to replace it, or edit the builder directly.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -862,7 +862,7 @@ class MPC_ClearVibe_WP_Security {
 		$persisted = get_post_status( $post_id );
 		if ( false === $persisted ) {
 			return new \WP_Error(
-				'simple_press_mpc_post_missing',
+				'mpc_clearvibe_wp_post_missing',
 				__( 'Post was not found after write.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -872,7 +872,7 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		return new \WP_Error(
-			'simple_press_mpc_content_status_mismatch',
+			'mpc_clearvibe_wp_content_status_mismatch',
 			/* translators: 1: requested status, 2: persisted status */
 			sprintf( __( 'Requested status "%1$s" could not be applied; post persisted as "%2$s".', 'mpc-clearvibe-wp' ), $target_status, $persisted )
 		);
@@ -1169,13 +1169,13 @@ class MPC_ClearVibe_WP_Security {
 
 		if ( self::is_builder_meta_key( $key ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_builder_meta',
+				'mpc_clearvibe_wp_builder_meta',
 				__( 'Page builder meta keys cannot be accessed through this ability.', 'mpc-clearvibe-wp' )
 			);
 		}
 
 		return new \WP_Error(
-			'simple_press_mpc_protected_meta',
+			'mpc_clearvibe_wp_protected_meta',
 			__( 'Protected meta keys cannot be accessed through this ability.', 'mpc-clearvibe-wp' )
 		);
 	}
@@ -1259,7 +1259,10 @@ class MPC_ClearVibe_WP_Security {
 	 * @return bool
 	 */
 	public static function is_option_safe( string $option ): bool {
-		$option = strtolower( $option );
+		// Normalize like the WordPress option API does (get_option()/
+		// update_option() trim the name) so whitespace cannot smuggle a
+		// protected name past the prefix check below.
+		$option = strtolower( trim( $option ) );
 
 		// Plugin-internal options are managed through the ClearVibe AI admin
 		// panel and dedicated abilities only — never through the generic
@@ -1303,6 +1306,8 @@ class MPC_ClearVibe_WP_Security {
 	 * @return bool
 	 */
 	public static function is_option_updatable( string $option ): bool {
+		$option = trim( $option );
+
 		if ( ! self::is_option_safe( $option ) ) {
 			return false;
 		}
@@ -1314,6 +1319,25 @@ class MPC_ClearVibe_WP_Security {
 		foreach ( self::blocked_update_options() as $blocked ) {
 			if ( strtolower( $option ) === strtolower( $blocked ) ) {
 				return false;
+			}
+		}
+
+		// The roles definition is stored under the site table prefix
+		// ("wp_user_roles"), which the literal "user_roles" entry above
+		// does not cover. Block the real option for the current site and
+		// every site in a multisite network.
+		global $wpdb;
+		if ( isset( $wpdb ) && method_exists( $wpdb, 'get_blog_prefix' ) ) {
+			$prefixes = array( $wpdb->get_blog_prefix() );
+			if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_sites' ) ) {
+				foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
+					$prefixes[] = $wpdb->get_blog_prefix( (int) $site_id );
+				}
+			}
+			foreach ( array_unique( $prefixes ) as $prefix ) {
+				if ( 0 === strcasecmp( $option, $prefix . 'user_roles' ) ) {
+					return false;
+				}
 			}
 		}
 
@@ -1376,7 +1400,7 @@ class MPC_ClearVibe_WP_Security {
 		$uploads = wp_get_upload_dir();
 		$base    = isset( $uploads['basedir'] ) ? realpath( $uploads['basedir'] ) : false;
 		if ( false === $base ) {
-			return new \WP_Error( 'simple_press_mpc_uploads_missing', __( 'Uploads directory is not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_uploads_missing', __( 'Uploads directory is not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$path = trim( $path );
@@ -1393,14 +1417,14 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		if ( false === $real || ! is_file( $real ) ) {
-			return new \WP_Error( 'simple_press_mpc_file_not_found', __( 'File not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_file_not_found', __( 'File not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$real_norm = wp_normalize_path( $real );
 		$base_norm = wp_normalize_path( $base );
 		if ( $real_norm !== $base_norm && ! str_starts_with( $real_norm, trailingslashit( $base_norm ) ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_path_not_allowed',
+				'mpc_clearvibe_wp_path_not_allowed',
 				__( 'File path must be inside the WordPress uploads directory.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -1429,14 +1453,14 @@ class MPC_ClearVibe_WP_Security {
 	public static function assert_zip_file( string $path ) {
 		$handle = fopen( $path, 'rb' );
 		if ( false === $handle ) {
-			return new \WP_Error( 'simple_press_mpc_file_not_found', __( 'File not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_file_not_found', __( 'File not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$magic = fread( $handle, 4 );
 		fclose( $handle );
 
 		if ( ! is_string( $magic ) || strlen( $magic ) < 4 ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_zip', __( 'File is not a valid ZIP archive.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_zip', __( 'File is not a valid ZIP archive.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$valid_signatures = array( "PK\x03\x04", "PK\x05\x06", "PK\x07\x08" );
@@ -1449,7 +1473,7 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		if ( ! $is_zip ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_zip', __( 'File is not a valid ZIP archive.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_zip', __( 'File is not a valid ZIP archive.', 'mpc-clearvibe-wp' ) );
 		}
 
 		// Magic bytes confirmed this is a ZIP. The extension check below
@@ -1461,7 +1485,7 @@ class MPC_ClearVibe_WP_Security {
 		if ( empty( $check['ext'] ) && ! str_ends_with( strtolower( $path ), '.zip' ) ) {
 			$has_real_ext = preg_match( '/\.[a-z0-9]{1,8}$/i', $path ) && ! str_ends_with( strtolower( $path ), '.tmp' );
 			if ( $has_real_ext ) {
-				return new \WP_Error( 'simple_press_mpc_invalid_zip', __( 'File is not a valid ZIP archive.', 'mpc-clearvibe-wp' ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_invalid_zip', __( 'File is not a valid ZIP archive.', 'mpc-clearvibe-wp' ) );
 			}
 		}
 
@@ -1641,22 +1665,22 @@ class MPC_ClearVibe_WP_Security {
 	 */
 	public static function validate_remote_download_url( string $url ) {
 		if ( ! filter_var( $url, FILTER_VALIDATE_URL ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_url', __( 'Invalid download URL.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_url', __( 'Invalid download URL.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$host = parse_url( $url, PHP_URL_HOST );
 		if ( ! is_string( $host ) || '' === $host ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_url', __( 'Download URL has no host.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_url', __( 'Download URL has no host.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$resolved = gethostbyname( $host );
 		if ( $resolved === $host ) {
 			// Could not resolve; do not leak whether host exists.
-			return new \WP_Error( 'simple_press_mpc_unresolvable_host', __( 'Could not resolve download host.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_unresolvable_host', __( 'Could not resolve download host.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( self::is_private_ip( $resolved ) ) {
-			return new \WP_Error( 'simple_press_mpc_private_host', __( 'Download hosts inside private networks are not allowed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_private_host', __( 'Download hosts inside private networks are not allowed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return true;
@@ -1694,26 +1718,26 @@ class MPC_ClearVibe_WP_Security {
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( 200 !== $code ) {
-			return new \WP_Error( 'simple_press_mpc_download_failed', __( 'Remote file could not be downloaded.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_download_failed', __( 'Remote file could not be downloaded.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$body = wp_remote_retrieve_body( $response );
 		if ( ! is_string( $body ) || '' === $body ) {
-			return new \WP_Error( 'simple_press_mpc_download_failed', __( 'Remote file could not be downloaded.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_download_failed', __( 'Remote file could not be downloaded.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( strlen( $body ) > $max_bytes ) {
-			return new \WP_Error( 'simple_press_mpc_file_too_large', __( 'Remote file exceeds the allowed size.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_file_too_large', __( 'Remote file exceeds the allowed size.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$tmp = wp_tempnam( $url );
 		if ( ! $tmp ) {
-			return new \WP_Error( 'simple_press_mpc_write_failed', __( 'Could not write temporary file.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_write_failed', __( 'Could not write temporary file.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( false === file_put_contents( $tmp, $body ) ) {
 			wp_delete_file( $tmp );
-			return new \WP_Error( 'simple_press_mpc_write_failed', __( 'Could not write temporary file.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_write_failed', __( 'Could not write temporary file.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return $tmp;
@@ -1730,7 +1754,7 @@ class MPC_ClearVibe_WP_Security {
 	 */
 	public static function safe_replace( string $content, string $find, string $replace, bool $regex ) {
 		if ( '' === $find ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_input', __( 'Find text is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_input', __( 'Find text is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! $regex ) {
@@ -1738,7 +1762,7 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		if ( strlen( $find ) > 200 ) {
-			return new \WP_Error( 'simple_press_mpc_regex_too_long', __( 'Regular expression is too long.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_regex_too_long', __( 'Regular expression is too long.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$previous_backtrack = ini_set( 'pcre.backtrack_limit', '100000' );
@@ -1752,7 +1776,7 @@ class MPC_ClearVibe_WP_Security {
 			if ( false !== $previous_recursion ) {
 				ini_set( 'pcre.recursion_limit', (string) $previous_recursion );
 			}
-			return new \WP_Error( 'simple_press_mpc_invalid_regex', __( 'Invalid regular expression.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_regex', __( 'Invalid regular expression.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$replaced = preg_replace( $find, $replace, $content, 1000 );
@@ -1766,7 +1790,7 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		if ( ! is_string( $replaced ) || PREG_NO_ERROR !== $error ) {
-			return new \WP_Error( 'simple_press_mpc_regex_failed', __( 'Regular expression replace failed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_regex_failed', __( 'Regular expression replace failed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return $replaced;
@@ -1859,9 +1883,68 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		return new \WP_Error(
-			'simple_press_mpc_scope_denied',
+			'mpc_clearvibe_wp_scope_denied',
 			__( 'This application password is not allowed to use this ability.', 'mpc-clearvibe-wp' )
 		);
+	}
+
+	/**
+	 * Whether a granted scope list covers a requested scope token.
+	 *
+	 * Covering rules: '*' covers everything; an exact token covers itself;
+	 * the plugin namespace covers category and ability scopes inside it;
+	 * a category covers ability scopes inside that category.
+	 *
+	 * @param array<int, string> $granted   Currently granted scopes.
+	 * @param string             $requested Scope being requested.
+	 * @return bool
+	 */
+	private static function scope_list_covers( array $granted, string $requested ): bool {
+		foreach ( $granted as $have ) {
+			if ( '*' === $have || $have === $requested ) {
+				return true;
+			}
+			if ( self::ability_namespace() === $have
+				&& ( str_starts_with( $requested, self::ability_namespace() . '/' )
+					|| in_array( $requested, self::ability_categories(), true ) ) ) {
+				return true;
+			}
+			if ( str_starts_with( $requested, self::ability_namespace() . '/' )
+				&& self::category_from_ability_name( $requested ) === $have ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Assert that every requested scope is covered by the current scoped
+	 * bot password. Unscoped passwords and cookie sessions may mint any
+	 * scope; a scoped bot may only mint passwords inside its own scope —
+	 * otherwise it could request '*' and escape entirely.
+	 *
+	 * @param array<int, string> $requested Requested scopes (already sanitized).
+	 * @return true|\WP_Error
+	 */
+	public static function assert_scopes_within_current( array $requested ) {
+		$app_id  = is_array( self::$current_app_password )
+			? (string) ( self::$current_app_password['app_id'] ?? '' )
+			: '';
+		$current = self::scopes_from_app_id( $app_id );
+		if ( null === $current ) {
+			return true;
+		}
+
+		foreach ( $requested as $scope ) {
+			if ( ! self::scope_list_covers( $current, (string) $scope ) ) {
+				return new \WP_Error(
+					'mpc_clearvibe_wp_scope_denied',
+					__( 'New application passwords may only be scoped within the current password scopes.', 'mpc-clearvibe-wp' )
+				);
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -1903,7 +1986,7 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		return new \WP_Error(
-			'simple_press_mpc_scoped_password_rest',
+			'mpc_clearvibe_wp_scoped_password_rest',
 			__( 'Scoped MCP bot passwords can only access the MCP endpoint.', 'mpc-clearvibe-wp' ),
 			array( 'status' => 403 )
 		);
@@ -1922,7 +2005,7 @@ class MPC_ClearVibe_WP_Security {
 	public static function gate_scoped_app_password_xmlrpc( $user ) {
 		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST && self::current_app_password_is_scoped() ) {
 			return new \WP_Error(
-				'simple_press_mpc_scoped_password_xmlrpc',
+				'mpc_clearvibe_wp_scoped_password_xmlrpc',
 				__( 'Scoped MCP bot passwords cannot use XML-RPC.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -1967,7 +2050,7 @@ class MPC_ClearVibe_WP_Security {
 	public static function sanitize_scopes( $scopes ) {
 		if ( ! is_array( $scopes ) || array() === $scopes ) {
 			return new \WP_Error(
-				'simple_press_mpc_missing_scopes',
+				'mpc_clearvibe_wp_missing_scopes',
 				__( 'At least one scope is required (category or ability name, or *).', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -1992,7 +2075,7 @@ class MPC_ClearVibe_WP_Security {
 				continue;
 			}
 			return new \WP_Error(
-				'simple_press_mpc_invalid_scope',
+				'mpc_clearvibe_wp_invalid_scope',
 				__( 'Scopes must be a category (content), an ability name (mpc-clearvibe-wp/content-list-posts), the plugin namespace, or *.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -2098,6 +2181,7 @@ class MPC_ClearVibe_WP_Security {
 			'mpc-clearvibe-wp/themes-delete',
 			'mpc-clearvibe-wp/themes-update',
 			'mpc-clearvibe-wp/themes-install',
+			'mpc-clearvibe-wp/themes-install-zip',
 		);
 
 		if ( function_exists( 'apply_filters' ) ) {
@@ -2138,7 +2222,7 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		return new \WP_Error(
-			'simple_press_mpc_code_writes_disabled',
+			'mpc_clearvibe_wp_code_writes_disabled',
 			/* translators: 1: ability name, 2: constant name */
 			sprintf( __( 'High-risk code write ability "%1$s" is disabled by default. Define %2$s as true in trusted server-side configuration to enable it.', 'mpc-clearvibe-wp' ), $ability_name, 'MPC_CLEARVIBE_WP_ENABLE_PLUGIN_CODE_WRITES' )
 		);
@@ -2281,7 +2365,7 @@ class MPC_ClearVibe_WP_Security {
 	public static function seal_application_password( string $password, string $public_key_base64 ) {
 		if ( ! function_exists( 'sodium_base642bin' ) || ! function_exists( 'sodium_crypto_box_seal' ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_sodium_unavailable',
+				'mpc_clearvibe_wp_sodium_unavailable',
 				__( 'libsodium is not available. Provide a different recipient or use plaintext delivery.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -2289,7 +2373,7 @@ class MPC_ClearVibe_WP_Security {
 		$public_key = sodium_base642bin( $public_key_base64, SODIUM_BASE64_VARIANT_ORIGINAL );
 		if ( false === $public_key || SODIUM_CRYPTO_BOX_PUBLICKEYBYTES !== strlen( $public_key ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_public_key',
+				'mpc_clearvibe_wp_invalid_public_key',
 				__( 'Invalid public key. It must be a base64-encoded libsodium public key (32 bytes).', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -2297,7 +2381,7 @@ class MPC_ClearVibe_WP_Security {
 		$sealed = sodium_crypto_box_seal( $password, $public_key );
 		if ( false === $sealed ) {
 			return new \WP_Error(
-				'simple_press_mpc_seal_failed',
+				'mpc_clearvibe_wp_seal_failed',
 				__( 'Failed to seal the application password.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -2338,7 +2422,7 @@ class MPC_ClearVibe_WP_Security {
 		if ( $token === $ability_name ) {
 			if ( $has_approvals && MPC_ClearVibe_WP_Approvals::is_required() ) {
 				return new \WP_Error(
-					'simple_press_mpc_approval_required',
+					'mpc_clearvibe_wp_approval_required',
 					__( 'This site requires out-of-band admin approval for dangerous abilities. Call again with request_approval=true to create an approval request.', 'mpc-clearvibe-wp' ),
 					array( 'cause' => 'approval_flow' )
 				);
@@ -2354,7 +2438,7 @@ class MPC_ClearVibe_WP_Security {
 		}
 
 		return new \WP_Error(
-			'simple_press_mpc_confirmation_required',
+			'mpc_clearvibe_wp_confirmation_required',
 			/* translators: 1: ability name, 2: confirmation parameter name */
 			sprintf( __( 'High-risk ability "%1$s" requires explicit confirmation. Set %2$s to "%1$s" to proceed, or pass request_approval=true to ask a site admin to approve the operation.', 'mpc-clearvibe-wp' ), $ability_name, 'confirm_dangerous_action' )
 		);

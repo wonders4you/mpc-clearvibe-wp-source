@@ -7,7 +7,7 @@ Tags: mcp, abilities, ai, rest, mcp-adapter, content, users, plugins, claude, cu
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.9.0
+Stable tag: 0.9.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,27 @@ WordPress core requires HTTPS for application passwords. For local HTTP developm
 This plugin is provided "as is" and "as available", without warranty of any kind, express or implied. The authors, contributors and copyright holders are not liable for any damage, data loss, security incident or service interruption resulting from the use or inability to use this plugin. Use at your own risk. See the GNU General Public License for the full legal warranty disclaimer.
 
 == Changelog ==
+
+= 0.9.4 =
+* BREAKING: all WP_Error codes returned by abilities now use the `mpc_clearvibe_wp_*` prefix instead of legacy `simple_press_mpc_*` (177 distinct codes). Clients matching on error codes must update before upgrading. Internal option names and the audit table keep the old prefix on purpose — they are storage, not API.
+
+= 0.9.3 =
+* Fix (For-GeneratePress): GP Block Element content no longer stripped — block markup is preserved through the kses pipeline, so hook elements using block/HTML content survive saving.
+* Fix (snippets): empty or unknown WPCodeBox code type now fails closed instead of silently guessing — misconfigured snippets can no longer execute as the wrong type.
+* Fix: GeneratePress, ACF and Elementor ability categories are now disabled by default (opt-in in settings), matching the documented behavior.
+* Feature (For-Breakdance): native Breakdance elements that are hidden from the builder UI are no longer banned from MCP tools — agents can insert and edit them like any other element.
+
+= 0.9.2 =
+* Fix: all abilities now set `meta.mcp.public=true` (and `meta.mcp.type`) so the MCP adapter exposes and executes them — adapter versions gating on `mcp.public` previously rejected every mpc-clearvibe ability with "not exposed via MCP".
+
+= 0.9.1 =
+* Security release — fixes for findings S01–S06 from the 2026-09-17 code audit (SECURITY-AUDIT-2026-09-17.md), all covered by regression tests.
+* Security: `themes-install-zip` is now gated behind the code-write setting like other code-installing abilities (previously it bypassed the gate).
+* Security: option names are normalized before policy checks — leading/trailing whitespace can no longer bypass sensitive-option protection, and `{prefix}user_roles` (incl. multisite per-site prefixes) is blocked from writes.
+* Security: `system-db-query` rejects all SQL comment syntax (MySQL executes versioned `/*! ... */` comments), blocks file-access and locking constructs (`OUTFILE`, `DUMPFILE`, `LOAD_FILE`, `LOAD DATA`, `FOR UPDATE`, `LOCK TABLES`, `SLEEP`, `BENCHMARK`), protects users/usermeta/sitemeta and per-site options tables in multisite, and caps caller-supplied `LIMIT` to the `per_page` ceiling.
+* Security: scoped MCP bot passwords can no longer change user credentials, email addresses, or roles; cannot set passwords on accounts they create; and can only mint application passwords within their own scope.
+* Security (For-ACF add-on): ACF value operations now enforce the central meta/option policy — field keys resolve to real storage names, builder meta keys are blocked, user-meta hard-deny and sensitive-read lists apply, and options values are limited to registered options pages with safe-option checks.
+* Tests: 631 integration tests passing.
 
 = 0.9.0 =
 * Security release — all seven findings from the live-fire penetration test (S1–S8, documented in PENTEST.md) are fixed and covered by regression tests.

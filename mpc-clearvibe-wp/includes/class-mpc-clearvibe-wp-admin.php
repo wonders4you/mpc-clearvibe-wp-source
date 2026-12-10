@@ -517,15 +517,15 @@ class MPC_ClearVibe_WP_Admin {
 		$user    = $user_id ? get_userdata( $user_id ) : false;
 
 		if ( ! $user ) {
-			return new \WP_Error( 'simple_press_mpc_user_not_found', __( 'Select a WordPress user for this bot.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_user_not_found', __( 'Select a WordPress user for this bot.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! current_user_can( 'edit_user', $user_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_forbidden', __( 'You cannot create a password for that user.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_forbidden', __( 'You cannot create a password for that user.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( function_exists( 'wp_is_application_passwords_available_for_user' ) && ! wp_is_application_passwords_available_for_user( $user ) ) {
-			return new \WP_Error( 'simple_press_mpc_app_passwords_unavailable', __( 'Application passwords are not available for that user.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_app_passwords_unavailable', __( 'Application passwords are not available for that user.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! empty( $_POST['spmc_bot_full_access'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -993,13 +993,13 @@ class MPC_ClearVibe_WP_Admin {
 		self::maybe_create_bot_password();
 		self::maybe_revoke_bot_password();
 
-		if ( isset( $_POST['simple_press_mpc_clear_audit'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			check_admin_referer( 'simple_press_mpc_clear_audit' );
+		if ( isset( $_POST['mpc_clearvibe_wp_clear_audit'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			check_admin_referer( 'mpc_clearvibe_wp_clear_audit' );
 			if ( current_user_can( 'manage_options' ) ) {
 				MPC_ClearVibe_WP_Audit::clear();
 				add_settings_error(
 					'simple_press_mpc_messages',
-					'simple_press_mpc_audit_cleared',
+					'mpc_clearvibe_wp_audit_cleared',
 					__( 'Audit log cleared.', 'mpc-clearvibe-wp' ),
 					'success'
 				);
@@ -1015,11 +1015,11 @@ class MPC_ClearVibe_WP_Admin {
 					? MPC_ClearVibe_WP_Approvals::approve( $op_id, get_current_user_id() )
 					: MPC_ClearVibe_WP_Approvals::deny( $op_id, get_current_user_id() );
 				if ( is_wp_error( $result ) ) {
-					add_settings_error( 'simple_press_mpc_messages', 'simple_press_mpc_op_error', $result->get_error_message(), 'error' );
+					add_settings_error( 'simple_press_mpc_messages', 'mpc_clearvibe_wp_op_error', $result->get_error_message(), 'error' );
 				} else {
 					add_settings_error(
 						'simple_press_mpc_messages',
-						'simple_press_mpc_op_done',
+						'mpc_clearvibe_wp_op_done',
 						'approve' === $action ? __( 'Operation approved.', 'mpc-clearvibe-wp' ) : __( 'Operation denied.', 'mpc-clearvibe-wp' ),
 						'success'
 					);
@@ -1476,8 +1476,8 @@ class MPC_ClearVibe_WP_Admin {
 			</form>
 
 			<form method="post">
-				<?php wp_nonce_field( 'simple_press_mpc_clear_audit' ); ?>
-				<?php submit_button( __( 'Clear Audit Log', 'mpc-clearvibe-wp' ), 'delete', 'simple_press_mpc_clear_audit', false ); ?>
+				<?php wp_nonce_field( 'mpc_clearvibe_wp_clear_audit' ); ?>
+				<?php submit_button( __( 'Clear Audit Log', 'mpc-clearvibe-wp' ), 'delete', 'mpc_clearvibe_wp_clear_audit', false ); ?>
 			</form>
 
 			<table class="widefat striped" style="margin-top: 16px;">

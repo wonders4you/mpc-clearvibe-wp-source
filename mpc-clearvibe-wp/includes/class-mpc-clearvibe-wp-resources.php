@@ -649,7 +649,7 @@ class MPC_ClearVibe_WP_Resources {
 
 		$post = get_post( $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -716,7 +716,7 @@ class MPC_ClearVibe_WP_Resources {
 
 		$post = get_post( $id );
 		if ( ! $post || 'page' !== $post->post_type ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Page not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Page not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -742,7 +742,7 @@ class MPC_ClearVibe_WP_Resources {
 
 		$post = get_post( $id );
 		if ( ! $post || 'attachment' !== $post->post_type ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Media not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Media not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -769,7 +769,7 @@ class MPC_ClearVibe_WP_Resources {
 
 		$user = get_userdata( $id );
 		if ( ! $user ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -793,16 +793,16 @@ class MPC_ClearVibe_WP_Resources {
 		$key   = isset( $input['key'] ) ? sanitize_text_field( $input['key'] ) : '';
 
 		if ( '' === $key ) {
-			return new \WP_Error( 'simple_press_mpc_missing_key', __( 'Option key is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_key', __( 'Option key is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! MPC_ClearVibe_WP_Security::is_option_safe( $key ) ) {
-			return new \WP_Error( 'simple_press_mpc_option_blocked', __( 'This option cannot be accessed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_blocked', __( 'This option cannot be accessed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$value = get_option( $key );
 		if ( false === $value ) {
-			return new \WP_Error( 'simple_press_mpc_option_not_found', __( 'Option not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_not_found', __( 'Option not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(

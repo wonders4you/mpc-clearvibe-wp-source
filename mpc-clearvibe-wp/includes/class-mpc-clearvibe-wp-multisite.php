@@ -62,7 +62,7 @@ class MPC_ClearVibe_WP_Multisite {
 	 */
 	private static function require_multisite() {
 		if ( ! is_multisite() ) {
-			return new \WP_Error( 'simple_press_mpc_not_multisite', __( 'Multisite is not enabled.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_multisite', __( 'Multisite is not enabled.', 'mpc-clearvibe-wp' ) );
 		}
 		return true;
 	}
@@ -597,7 +597,7 @@ class MPC_ClearVibe_WP_Multisite {
 
 		$site = get_site( $site_id );
 		if ( ! $site ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -629,11 +629,11 @@ class MPC_ClearVibe_WP_Multisite {
 		);
 
 		if ( '' === $data['domain'] || '' === $data['title'] || $data['user_id'] <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_input', __( 'Domain, title and user_id are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_input', __( 'Domain, title and user_id are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! get_userdata( $data['user_id'] ) ) {
-			return new \WP_Error( 'simple_press_mpc_user_not_found', __( 'Admin user not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_user_not_found', __( 'Admin user not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( is_array( $data['meta'] ) ) {
@@ -676,7 +676,7 @@ class MPC_ClearVibe_WP_Multisite {
 
 		$site = get_site( $site_id );
 		if ( ! $site ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = array( 'domain', 'path', 'title', 'public', 'archived', 'mature', 'spam', 'deleted', 'lang_id' );
@@ -688,7 +688,7 @@ class MPC_ClearVibe_WP_Multisite {
 		}
 
 		if ( empty( $data ) ) {
-			return new \WP_Error( 'simple_press_mpc_no_changes', __( 'No changes provided.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_changes', __( 'No changes provided.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = wp_update_site( $site_id, $data );
@@ -721,11 +721,11 @@ class MPC_ClearVibe_WP_Multisite {
 
 		$site = get_site( $site_id );
 		if ( ! $site ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( (int) $site_id === (int) get_current_blog_id() || (int) $site_id === (int) get_main_site_id() ) {
-			return new \WP_Error( 'simple_press_mpc_protected_site', __( 'The current site and the main site cannot be deleted.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_protected_site', __( 'The current site and the main site cannot be deleted.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $drop ) {
@@ -761,7 +761,7 @@ class MPC_ClearVibe_WP_Multisite {
 
 		$site = get_site( $site_id );
 		if ( ! $site ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		switch_to_blog( $site_id );
@@ -798,11 +798,11 @@ class MPC_ClearVibe_WP_Multisite {
 
 		$site = get_site( $site_id );
 		if ( ! $site ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( '' === $key ) {
-			return new \WP_Error( 'simple_press_mpc_missing_key', __( 'Meta key is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_key', __( 'Meta key is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_meta_key_allowed( $key, 'blog' );
@@ -837,7 +837,7 @@ class MPC_ClearVibe_WP_Multisite {
 
 		$site = get_site( $site_id );
 		if ( ! $site ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_meta_key_allowed( $key, 'blog' );
@@ -847,7 +847,7 @@ class MPC_ClearVibe_WP_Multisite {
 
 		$result = update_site_meta( $site_id, $key, $value );
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_meta_failed', __( 'Failed to update site meta.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_meta_failed', __( 'Failed to update site meta.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -877,7 +877,7 @@ class MPC_ClearVibe_WP_Multisite {
 
 		$site = get_site( $site_id );
 		if ( ! $site ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Site not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_meta_key_allowed( $key, 'blog' );
@@ -892,7 +892,7 @@ class MPC_ClearVibe_WP_Multisite {
 		}
 
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_meta_failed', __( 'Failed to delete site meta.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_meta_failed', __( 'Failed to delete site meta.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(

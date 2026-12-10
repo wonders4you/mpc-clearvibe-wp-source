@@ -490,7 +490,7 @@ class MPC_ClearVibe_WP_Prompts {
 
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$content = wp_strip_all_tags( $post->post_content );
@@ -538,7 +538,7 @@ class MPC_ClearVibe_WP_Prompts {
 
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$focus_str = implode( ', ', (array) $focus );
@@ -624,7 +624,7 @@ class MPC_ClearVibe_WP_Prompts {
 
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$text = sprintf(

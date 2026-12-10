@@ -47,6 +47,9 @@ MPC-ClearVibe-WP settings before an MCP client can use them.
 
 == Changelog ==
 
+= 1.0.2 =
+* Un-ban native elements hidden from MCP tools by Breakdance's hardcoded BREAKDANCE_MCP_HIDDEN_ELEMENTS list: Image2 ("Image"), Text, TextLink and RichText are appended back via the breakdance_builder_elements filter, so get-element-slugs/get-element-schemas/edit-post accept them. Deprecated V1 and raw-code elements stay banned.
+
 = 1.0.1 =
 * Fix: Breakdance 3.x detection — the load gate now runs at plugins_loaded:100 and recognizes __BREAKDANCE_VERSION / BREAKDANCE_MODE / Oxygen constants, with an active-plugins fallback. On earlier 1.0.0 builds the add-on silently never loaded and no bd-* abilities were registered. (Shipped under the same 1.0.0 version initially — this bump ensures updated copies actually carry the fix.)
 * If you applied the force-mpc-clearvibe-breakdance mu-plugin workaround, it can be removed after updating.

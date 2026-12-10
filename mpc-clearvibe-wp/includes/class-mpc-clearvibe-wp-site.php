@@ -184,7 +184,7 @@ class MPC_ClearVibe_WP_Site {
 	public static function get_user_info(): array|\WP_Error {
 		$user = wp_get_current_user();
 		if ( ! $user || ! $user->exists() ) {
-			return new \WP_Error( 'simple_press_mpc_not_logged_in', __( 'No current user.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_logged_in', __( 'No current user.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(

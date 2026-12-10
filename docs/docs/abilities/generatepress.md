@@ -1,6 +1,6 @@
 # GeneratePress Abilities (85)
 
-The For-GeneratePress add-on adds 85 abilities across 17 categories. All abilities are prefixed with `mpc-clearvibe-wp/gp-`. Categories are **enabled by default**.
+The For-GeneratePress add-on adds 85 abilities across 17 categories. All abilities are prefixed with `mpc-clearvibe-wp/gp-`. All categories are **disabled by default** on new installs (sites that already saved category settings keep them).
 
 ## Categories
 

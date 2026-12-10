@@ -98,7 +98,7 @@ class MPC_ClearVibe_WP_Audit {
 
 			if ( ! $allowed ) {
 				self::log_execution(
-					new \WP_Error( 'simple_press_mpc_forbidden', __( 'Permission denied.', 'mpc-clearvibe-wp' ) ),
+					new \WP_Error( 'mpc_clearvibe_wp_forbidden', __( 'Permission denied.', 'mpc-clearvibe-wp' ) ),
 					$ability_name,
 					$input,
 					get_current_user_id()

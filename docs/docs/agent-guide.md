@@ -115,7 +115,7 @@ Some abilities require explicit confirmation before executing. These include:
 When you call a dangerous ability without confirmation, you get:
 
 ```json
-{"error":{"code":"simple_press_mpc_confirmation_required","message":"This action requires confirmation. Set confirm_dangerous_action to the ability name."}}
+{"error":{"code":"mpc_clearvibe_wp_confirmation_required","message":"This action requires confirmation. Set confirm_dangerous_action to the ability name."}}
 ```
 
 Retry with `confirm_dangerous_action` set to the ability name:

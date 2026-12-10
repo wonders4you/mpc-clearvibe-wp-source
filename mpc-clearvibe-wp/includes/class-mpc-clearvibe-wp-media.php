@@ -212,11 +212,11 @@ class MPC_ClearVibe_WP_Media {
 		$single   = ! ( $input['single'] ?? true ) ? false : true;
 
 		if ( $media_id <= 0 || ! get_post( $media_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( '' === $key ) {
-			return new \WP_Error( 'simple_press_mpc_missing_key', __( 'Meta key is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_key', __( 'Meta key is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_meta_key_allowed( $key, 'post' );
@@ -245,7 +245,7 @@ class MPC_ClearVibe_WP_Media {
 		$value    = $input['value'] ?? '';
 
 		if ( $media_id <= 0 || ! get_post( $media_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_meta_key_allowed( $key, 'post' );
@@ -255,7 +255,7 @@ class MPC_ClearVibe_WP_Media {
 
 		$result = update_post_meta( $media_id, $key, $value );
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_meta_failed', __( 'Failed to update media meta.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_meta_failed', __( 'Failed to update media meta.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -279,7 +279,7 @@ class MPC_ClearVibe_WP_Media {
 		$value    = $input['value'] ?? '';
 
 		if ( $media_id <= 0 || ! get_post( $media_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_meta_key_allowed( $key, 'post' );
@@ -294,7 +294,7 @@ class MPC_ClearVibe_WP_Media {
 		}
 
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_meta_failed', __( 'Failed to delete media meta.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_meta_failed', __( 'Failed to delete media meta.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -665,16 +665,16 @@ class MPC_ClearVibe_WP_Media {
 	 */
 	private static function get_attachment_post( int $media_id, string $expected_mime_type = '' ) {
 		if ( $media_id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_media_id', __( 'Media ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_media_id', __( 'Media ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$post = get_post( $media_id );
 		if ( ! $post || 'attachment' !== $post->post_type ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $expected_mime_type && ! str_starts_with( (string) $post->post_mime_type, $expected_mime_type ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_mime', __( 'The attachment does not have the expected MIME type.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_mime', __( 'The attachment does not have the expected MIME type.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return $post;
@@ -783,7 +783,7 @@ class MPC_ClearVibe_WP_Media {
 		$force    = ! empty( $input['force'] );
 
 		if ( $media_id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_media_id', __( 'Media ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_media_id', __( 'Media ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$deleted = wp_delete_attachment( $media_id, $force );
@@ -791,7 +791,7 @@ class MPC_ClearVibe_WP_Media {
 			if ( is_wp_error( $deleted ) ) {
 				return $deleted;
 			}
-			return new \WP_Error( 'simple_press_mpc_delete_failed', __( 'Failed to delete attachment.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_delete_failed', __( 'Failed to delete attachment.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -822,7 +822,7 @@ class MPC_ClearVibe_WP_Media {
 
 		$file = get_attached_file( $media_id );
 		if ( ! $file ) {
-			return new \WP_Error( 'simple_press_mpc_file_not_found', __( 'Attachment file not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_file_not_found', __( 'Attachment file not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$metadata = wp_generate_attachment_metadata( $media_id, $file );
@@ -891,7 +891,7 @@ class MPC_ClearVibe_WP_Media {
 
 		$file = get_attached_file( $media_id );
 		if ( ! $file || ! file_exists( $file ) ) {
-			return new \WP_Error( 'simple_press_mpc_file_not_found', __( 'Attachment file not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_file_not_found', __( 'Attachment file not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$editor = wp_get_image_editor( $file );
@@ -903,14 +903,14 @@ class MPC_ClearVibe_WP_Media {
 			case 'rotate':
 				$degrees = isset( $input['degrees'] ) ? (int) $input['degrees'] : 0;
 				if ( ! in_array( $degrees, array( 90, 180, 270 ), true ) ) {
-					return new \WP_Error( 'simple_press_mpc_invalid_degrees', __( 'Degrees must be 90, 180 or 270.', 'mpc-clearvibe-wp' ) );
+					return new \WP_Error( 'mpc_clearvibe_wp_invalid_degrees', __( 'Degrees must be 90, 180 or 270.', 'mpc-clearvibe-wp' ) );
 				}
 				$editor->rotate( $degrees );
 				break;
 			case 'flip':
 				$direction = isset( $input['direction'] ) ? (string) $input['direction'] : '';
 				if ( ! in_array( $direction, array( 'horizontal', 'vertical' ), true ) ) {
-					return new \WP_Error( 'simple_press_mpc_invalid_direction', __( 'Direction must be horizontal or vertical.', 'mpc-clearvibe-wp' ) );
+					return new \WP_Error( 'mpc_clearvibe_wp_invalid_direction', __( 'Direction must be horizontal or vertical.', 'mpc-clearvibe-wp' ) );
 				}
 				$editor->flip( $direction === 'horizontal', $direction === 'vertical' );
 				break;
@@ -918,7 +918,7 @@ class MPC_ClearVibe_WP_Media {
 				$width  = isset( $input['width'] ) ? (int) $input['width'] : 0;
 				$height = isset( $input['height'] ) ? (int) $input['height'] : 0;
 				if ( $width <= 0 || $height <= 0 ) {
-					return new \WP_Error( 'simple_press_mpc_invalid_dimensions', __( 'Width and height are required for resize.', 'mpc-clearvibe-wp' ) );
+					return new \WP_Error( 'mpc_clearvibe_wp_invalid_dimensions', __( 'Width and height are required for resize.', 'mpc-clearvibe-wp' ) );
 				}
 				$editor->resize( $width, $height );
 				break;
@@ -930,7 +930,7 @@ class MPC_ClearVibe_WP_Media {
 				$w      = isset( $input['w'] ) ? (int) $input['w'] : 0;
 				$h      = isset( $input['h'] ) ? (int) $input['h'] : 0;
 				if ( $w <= 0 || $h <= 0 ) {
-					return new \WP_Error( 'simple_press_mpc_invalid_dimensions', __( 'Crop width and height are required.', 'mpc-clearvibe-wp' ) );
+					return new \WP_Error( 'mpc_clearvibe_wp_invalid_dimensions', __( 'Crop width and height are required.', 'mpc-clearvibe-wp' ) );
 				}
 				$editor->crop( $x, $y, $w, $h, $width, $height );
 				break;

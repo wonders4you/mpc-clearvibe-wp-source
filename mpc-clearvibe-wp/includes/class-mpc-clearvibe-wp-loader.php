@@ -300,6 +300,18 @@ class MPC_ClearVibe_WP_Loader {
 			$ability['meta'] = array();
 		}
 
+		// The MCP adapter gates exposure on meta.mcp.public — without it an
+		// ability registers but every call fails with "not exposed via MCP".
+		if ( ! isset( $ability['meta']['mcp'] ) || ! is_array( $ability['meta']['mcp'] ) ) {
+			$ability['meta']['mcp'] = array();
+		}
+		if ( ! isset( $ability['meta']['mcp']['public'] ) ) {
+			$ability['meta']['mcp']['public'] = true;
+		}
+		if ( empty( $ability['meta']['mcp']['type'] ) ) {
+			$ability['meta']['mcp']['type'] = 'tool';
+		}
+
 		$mcp = $ability['meta']['mcp'] ?? array();
 		if ( is_array( $mcp ) ) {
 			if ( ! empty( $mcp['uri'] ) && empty( $ability['meta']['uri'] ) ) {
@@ -403,7 +415,7 @@ class MPC_ClearVibe_WP_Loader {
 			}
 
 			return MPC_ClearVibe_WP_Security::error(
-				'simple_press_mpc_ability_disabled',
+				'mpc_clearvibe_wp_ability_disabled',
 				$message,
 				'security_gate',
 				false,

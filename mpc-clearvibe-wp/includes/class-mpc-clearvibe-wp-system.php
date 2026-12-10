@@ -757,11 +757,11 @@ class MPC_ClearVibe_WP_System {
 		$name  = isset( $input['name'] ) && is_string( $input['name'] ) ? trim( $input['name'] ) : '';
 
 		if ( '' === $name ) {
-			return new \WP_Error( 'simple_press_mpc_missing_transient', __( 'Transient name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_transient', __( 'Transient name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! MPC_ClearVibe_WP_Security::is_transient_safe( $name ) ) {
-			return new \WP_Error( 'simple_press_mpc_transient_blocked', __( 'This transient cannot be accessed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_transient_blocked', __( 'This transient cannot be accessed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$value = get_transient( $name );
@@ -839,19 +839,19 @@ class MPC_ClearVibe_WP_System {
 
 		$real = realpath( $configured );
 		if ( false === $real || ! is_file( $real ) ) {
-			return new \WP_Error( 'simple_press_mpc_no_debug_log', __( 'Debug log not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_debug_log', __( 'Debug log not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$content = realpath( WP_CONTENT_DIR );
 		if ( false === $content ) {
-			return new \WP_Error( 'simple_press_mpc_no_debug_log', __( 'Debug log not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_debug_log', __( 'Debug log not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$real_n    = wp_normalize_path( $real );
 		$content_n = wp_normalize_path( $content );
 		if ( $real_n !== $content_n && ! str_starts_with( $real_n, $content_n . '/' ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_debug_log_blocked',
+				'mpc_clearvibe_wp_debug_log_blocked',
 				__( 'The debug log is outside wp-content and cannot be read.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -869,7 +869,7 @@ class MPC_ClearVibe_WP_System {
 	private static function tail_file( string $path, int $lines ) {
 		$handle = fopen( $path, 'rb' );
 		if ( false === $handle ) {
-			return new \WP_Error( 'simple_press_mpc_read_failed', __( 'Could not read debug log.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_read_failed', __( 'Could not read debug log.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$buffer     = '';
@@ -880,7 +880,7 @@ class MPC_ClearVibe_WP_System {
 		$position = ftell( $handle );
 		if ( false === $position ) {
 			fclose( $handle );
-			return new \WP_Error( 'simple_press_mpc_read_failed', __( 'Could not read debug log.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_read_failed', __( 'Could not read debug log.', 'mpc-clearvibe-wp' ) );
 		}
 
 		while ( $position > 0 && $found <= $lines ) {
@@ -961,11 +961,11 @@ class MPC_ClearVibe_WP_System {
 		$expiration = isset( $input['expiration'] ) ? (int) $input['expiration'] : 0;
 
 		if ( '' === $name ) {
-			return new \WP_Error( 'simple_press_mpc_missing_transient', __( 'Transient name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_transient', __( 'Transient name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! MPC_ClearVibe_WP_Security::is_transient_safe( $name ) ) {
-			return new \WP_Error( 'simple_press_mpc_transient_blocked', __( 'This transient cannot be updated.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_transient_blocked', __( 'This transient cannot be updated.', 'mpc-clearvibe-wp' ) );
 		}
 
 		set_transient( $name, $value, $expiration );
@@ -987,11 +987,11 @@ class MPC_ClearVibe_WP_System {
 		$name  = isset( $input['name'] ) && is_string( $input['name'] ) ? trim( $input['name'] ) : '';
 
 		if ( '' === $name ) {
-			return new \WP_Error( 'simple_press_mpc_missing_transient', __( 'Transient name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_transient', __( 'Transient name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! MPC_ClearVibe_WP_Security::is_transient_safe( $name ) ) {
-			return new \WP_Error( 'simple_press_mpc_transient_blocked', __( 'This transient cannot be deleted.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_transient_blocked', __( 'This transient cannot be deleted.', 'mpc-clearvibe-wp' ) );
 		}
 
 		delete_transient( $name );
@@ -1049,7 +1049,7 @@ class MPC_ClearVibe_WP_System {
 		$args  = $input['args'] ?? array();
 
 		if ( ! $hook ) {
-			return new \WP_Error( 'simple_press_mpc_missing_hook', __( 'Hook name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_hook', __( 'Hook name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! function_exists( 'spawn_cron' ) ) {
@@ -1058,7 +1058,7 @@ class MPC_ClearVibe_WP_System {
 
 		$scheduled = wp_next_scheduled( $hook, $args );
 		if ( false === $scheduled ) {
-			return new \WP_Error( 'simple_press_mpc_not_scheduled', __( 'Event is not scheduled.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_scheduled', __( 'Event is not scheduled.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! defined( 'WP_CRON_LOCK_TIMEOUT' ) ) {
@@ -1067,7 +1067,7 @@ class MPC_ClearVibe_WP_System {
 
 		$lock = get_transient( 'doing_cron' );
 		if ( $lock && ( $lock + WP_CRON_LOCK_TIMEOUT ) > time() ) {
-			return new \WP_Error( 'simple_press_mpc_cron_locked', __( 'WordPress cron is already running. Try again later.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_cron_locked', __( 'WordPress cron is already running. Try again later.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$doing_cron = sprintf( '%.22F', microtime( true ) );
@@ -1223,11 +1223,11 @@ class MPC_ClearVibe_WP_System {
 		$post_type = isset( $input['post_type'] ) ? sanitize_key( $input['post_type'] ) : '';
 
 		if ( '' === $post_type || strlen( $post_type ) > 20 ) {
-			return MPC_ClearVibe_WP_Security::error( 'simple_press_mpc_invalid_post_type', __( 'Invalid post type slug. Max 20 characters.', 'mpc-clearvibe-wp' ), 'validation', true, 400 );
+			return MPC_ClearVibe_WP_Security::error( 'mpc_clearvibe_wp_invalid_post_type', __( 'Invalid post type slug. Max 20 characters.', 'mpc-clearvibe-wp' ), 'validation', true, 400 );
 		}
 
 		if ( post_type_exists( $post_type ) ) {
-			return MPC_ClearVibe_WP_Security::error( 'simple_press_mpc_post_type_exists', __( 'Post type already exists.', 'mpc-clearvibe-wp' ), 'conflict', false, 409 );
+			return MPC_ClearVibe_WP_Security::error( 'mpc_clearvibe_wp_post_type_exists', __( 'Post type already exists.', 'mpc-clearvibe-wp' ), 'conflict', false, 409 );
 		}
 
 		$plural_label   = isset( $input['label'] ) ? sanitize_text_field( $input['label'] ) : $post_type;
@@ -1318,12 +1318,12 @@ class MPC_ClearVibe_WP_System {
 		$post_type = isset( $input['post_type'] ) ? sanitize_key( $input['post_type'] ) : '';
 
 		if ( '' === $post_type ) {
-			return MPC_ClearVibe_WP_Security::error( 'simple_press_mpc_missing_post_type', __( 'Post type slug is required.', 'mpc-clearvibe-wp' ), 'validation', true, 400 );
+			return MPC_ClearVibe_WP_Security::error( 'mpc_clearvibe_wp_missing_post_type', __( 'Post type slug is required.', 'mpc-clearvibe-wp' ), 'validation', true, 400 );
 		}
 
 		$stored = get_option( self::CPT_OPTION, array() );
 		if ( ! is_array( $stored ) || ! isset( $stored[ $post_type ] ) ) {
-			return MPC_ClearVibe_WP_Security::error( 'simple_press_mpc_not_managed', __( 'This post type was not created by this plugin.', 'mpc-clearvibe-wp' ), 'not_found', false, 404 );
+			return MPC_ClearVibe_WP_Security::error( 'mpc_clearvibe_wp_not_managed', __( 'This post type was not created by this plugin.', 'mpc-clearvibe-wp' ), 'not_found', false, 404 );
 		}
 
 		if ( post_type_exists( $post_type ) ) {
@@ -1672,7 +1672,7 @@ class MPC_ClearVibe_WP_System {
 		global $wpdb;
 
 		if ( ! $wpdb || ! $wpdb->dbh ) {
-			return new \WP_Error( 'simple_press_mpc_no_db', __( 'Database connection is not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_db', __( 'Database connection is not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$tables = $wpdb->get_col( 'SHOW TABLES' );
@@ -1703,7 +1703,7 @@ class MPC_ClearVibe_WP_System {
 		global $wpdb;
 
 		if ( ! $wpdb || ! $wpdb->dbh ) {
-			return new \WP_Error( 'simple_press_mpc_no_db', __( 'Database connection is not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_db', __( 'Database connection is not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$tables = $wpdb->get_col( 'SHOW TABLES' );
@@ -1772,13 +1772,13 @@ class MPC_ClearVibe_WP_System {
 		$locale = isset( $input['locale'] ) ? sanitize_text_field( $input['locale'] ) : '';
 
 		if ( '' === $locale ) {
-			return new \WP_Error( 'simple_press_mpc_missing_locale', __( 'Language code is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_locale', __( 'Language code is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/translation-install.php';
 
 		if ( ! wp_can_install_language_pack() ) {
-			return new \WP_Error( 'simple_press_mpc_install_disabled', __( 'Language pack installation is disabled on this site.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_install_disabled', __( 'Language pack installation is disabled on this site.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = wp_download_language_pack( $locale );
@@ -1787,7 +1787,7 @@ class MPC_ClearVibe_WP_System {
 		}
 
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_install_failed', __( 'Failed to install the language pack.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_install_failed', __( 'Failed to install the language pack.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -1809,7 +1809,7 @@ class MPC_ClearVibe_WP_System {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 		if ( ! class_exists( 'Language_Pack_Upgrader' ) ) {
-			return new \WP_Error( 'simple_press_mpc_unsupported', __( 'Language pack upgrades are not supported.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_unsupported', __( 'Language pack upgrades are not supported.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$updates = wp_get_translation_updates();
@@ -1920,11 +1920,11 @@ class MPC_ClearVibe_WP_System {
 			}
 
 			if ( false === file_put_contents( $file, $content ) ) {
-				return new \WP_Error( 'simple_press_mpc_write_failed', __( 'Could not write maintenance file.', 'mpc-clearvibe-wp' ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_write_failed', __( 'Could not write maintenance file.', 'mpc-clearvibe-wp' ) );
 			}
 		} else {
 			if ( file_exists( $file ) && false === wp_delete_file( $file ) ) {
-				return new \WP_Error( 'simple_press_mpc_delete_failed', __( 'Could not remove maintenance file.', 'mpc-clearvibe-wp' ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_delete_failed', __( 'Could not remove maintenance file.', 'mpc-clearvibe-wp' ) );
 			}
 		}
 
@@ -1994,12 +1994,22 @@ class MPC_ClearVibe_WP_System {
 	 */
 	private static function protected_tables(): array {
 		global $wpdb;
-		$prefix = $wpdb->prefix;
-		return array(
-			$prefix . 'users',
-			$prefix . 'usermeta',
-			$prefix . 'options',
+		// users/usermeta/sitemeta are network-global in multisite (base
+		// prefix); options exist per site. Cover both.
+		$tables = array(
+			$wpdb->base_prefix . 'users',
+			$wpdb->base_prefix . 'usermeta',
+			$wpdb->base_prefix . 'sitemeta',
+			$wpdb->prefix . 'options',
 		);
+
+		if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_sites' ) ) {
+			foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
+				$tables[] = $wpdb->get_blog_prefix( (int) $site_id ) . 'options';
+			}
+		}
+
+		return array_values( array_unique( $tables ) );
 	}
 
 	/**
@@ -2008,7 +2018,14 @@ class MPC_ClearVibe_WP_System {
 	 * @return array<int, string>
 	 */
 	private static function forbidden_query_keywords(): array {
-		return array( 'INSERT', 'UPDATE', 'DELETE', 'DROP', 'ALTER', 'TRUNCATE', 'CREATE', 'GRANT', 'REVOKE', 'REPLACE', 'RENAME' );
+		return array(
+			'INSERT', 'UPDATE', 'DELETE', 'DROP', 'ALTER', 'TRUNCATE',
+			'CREATE', 'GRANT', 'REVOKE', 'REPLACE', 'RENAME',
+			// File system access and locking/delay constructs.
+			'OUTFILE', 'DUMPFILE', 'LOAD_FILE', 'LOAD DATA',
+			'FOR UPDATE', 'LOCK IN SHARE MODE', 'LOCK TABLES',
+			'SLEEP', 'BENCHMARK',
+		);
 	}
 
 	/**
@@ -2364,42 +2381,65 @@ class MPC_ClearVibe_WP_System {
 		$limit = isset( $input['per_page'] ) ? (int) $input['per_page'] : 100;
 
 		if ( '' === $query ) {
-			return new \WP_Error( 'simple_press_mpc_missing_query', __( 'SQL query is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_query', __( 'SQL query is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$upper = strtoupper( ltrim( $query ) );
 		if ( ! str_starts_with( $upper, 'SELECT' ) && ! str_starts_with( $upper, 'SHOW' ) ) {
-			return new \WP_Error( 'simple_press_mpc_query_not_readonly', __( 'Only SELECT and SHOW queries are allowed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_query_not_readonly', __( 'Only SELECT and SHOW queries are allowed.', 'mpc-clearvibe-wp' ) );
 		}
 
-		// Strip SQL comments (-- ... and /* ... */) before keyword scanning
-		// so that forbidden keywords hidden in comments are detected.
-		$stripped = preg_replace( '/--[^\n\r]*/', '', $query );
-		$stripped = preg_replace( '/\/\*.*?\*\//s', '', $stripped );
+		// Reject comment syntax outright: MySQL executes the contents of
+		// versioned comments (/*! ... */ and /*M! ... */), so stripping
+		// comments for the scan but sending the original text would let
+		// protected keywords and tables reach the database hidden inside
+		// them. The text scanned below must be exactly the text executed.
+		if ( false !== strpos( $query, '/*' ) || false !== strpos( $query, '--' ) ) {
+			return new \WP_Error( 'mpc_clearvibe_wp_query_forbidden', __( 'SQL comments are not allowed in queries.', 'mpc-clearvibe-wp' ) );
+		}
 
 		foreach ( self::forbidden_query_keywords() as $kw ) {
-			if ( false !== stripos( $stripped, $kw ) ) {
+			if ( false !== stripos( $query, $kw ) ) {
 				/* translators: %s: forbidden SQL keyword (e.g. INSERT, DROP) */
-				return new \WP_Error( 'simple_press_mpc_query_forbidden', sprintf( __( 'Query contains forbidden keyword: %s.', 'mpc-clearvibe-wp' ), $kw ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_query_forbidden', sprintf( __( 'Query contains forbidden keyword: %s.', 'mpc-clearvibe-wp' ), $kw ) );
 			}
 		}
 
 		foreach ( self::protected_tables() as $table ) {
-			if ( false !== stripos( $stripped, $table ) ) {
+			if ( false !== stripos( $query, $table ) ) {
 				/* translators: %s: protected database table name */
-				return new \WP_Error( 'simple_press_mpc_table_protected', sprintf( __( 'Querying protected table "%s" is not allowed.', 'mpc-clearvibe-wp' ), $table ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_table_protected', sprintf( __( 'Querying protected table "%s" is not allowed.', 'mpc-clearvibe-wp' ), $table ) );
 			}
 		}
 
 		// SHOW statements (like SHOW TABLES) do not support LIMIT in MySQL.
-		if ( ! str_starts_with( $upper, 'SHOW' ) && ! preg_match( '/\blimit\b/i', $query ) ) {
-			$query .= ' LIMIT ' . max( 1, min( 1000, $limit ) );
+		// For SELECT, enforce the per_page ceiling even when the caller
+		// supplied its own LIMIT — an arbitrary LIMIT would bypass the cap.
+		if ( ! str_starts_with( $upper, 'SHOW' ) ) {
+			$max = max( 1, min( 1000, $limit ) );
+			if ( preg_match( '/\blimit\s+(\d+)\s*(?:,\s*(\d+)|offset\s+(\d+))?\s*;?\s*$/i', $query, $m ) ) {
+				// LIMIT offset,count / count OFFSET offset / plain count —
+				// cap only when the requested count exceeds the ceiling.
+				$count = isset( $m[2] ) && '' !== $m[2] ? (int) $m[2] : (int) $m[1];
+				if ( $count > $max ) {
+					if ( isset( $m[2] ) && '' !== $m[2] ) {
+						$capped = 'LIMIT ' . $m[1] . ', ' . $max;
+					} elseif ( isset( $m[3] ) && '' !== $m[3] ) {
+						$capped = 'LIMIT ' . $max . ' OFFSET ' . $m[3];
+					} else {
+						$capped = 'LIMIT ' . $max;
+					}
+					$query = (string) preg_replace( '/\blimit\s+\d+\s*(?:,\s*\d+|\s+offset\s+\d+)?\s*;?\s*$/i', $capped, $query );
+				}
+			} else {
+				$query .= ' LIMIT ' . $max;
+			}
 		}
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query is a user-submitted read-only SQL statement, validated against forbidden keywords and protected tables above, with a forced LIMIT clause.
 		$results = $wpdb->get_results( $query, ARRAY_A );
 		if ( $wpdb->last_error ) {
-			return new \WP_Error( 'simple_press_mpc_query_error', $wpdb->last_error );
+			return new \WP_Error( 'mpc_clearvibe_wp_query_error', $wpdb->last_error );
 		}
 
 		return array(
@@ -2426,7 +2466,7 @@ class MPC_ClearVibe_WP_System {
 		$tables   = isset( $input['tables'] ) && is_array( $input['tables'] ) ? array_map( 'sanitize_text_field', $input['tables'] ) : array();
 
 		if ( '' === $find ) {
-			return new \WP_Error( 'simple_press_mpc_missing_find', __( 'Find string is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_find', __( 'Find string is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$protected = self::protected_tables();
@@ -2443,13 +2483,13 @@ class MPC_ClearVibe_WP_System {
 			foreach ( $tables as $t ) {
 				if ( in_array( $t, $protected, true ) ) {
 					/* translators: %s: protected database table name */
-					return new \WP_Error( 'simple_press_mpc_table_protected', sprintf( __( 'Table "%s" is protected.', 'mpc-clearvibe-wp' ), $t ) );
+					return new \WP_Error( 'mpc_clearvibe_wp_table_protected', sprintf( __( 'Table "%s" is protected.', 'mpc-clearvibe-wp' ), $t ) );
 				}
 				// Reject table names that are not real database tables
 				// to prevent SQL injection through crafted table names.
 				if ( ! in_array( $t, $real_tables, true ) ) {
 					/* translators: %s: database table name */
-					return new \WP_Error( 'simple_press_mpc_table_not_found', sprintf( __( 'Table "%s" does not exist.', 'mpc-clearvibe-wp' ), $t ) );
+					return new \WP_Error( 'mpc_clearvibe_wp_table_not_found', sprintf( __( 'Table "%s" does not exist.', 'mpc-clearvibe-wp' ), $t ) );
 				}
 			}
 		}
@@ -2489,7 +2529,7 @@ class MPC_ClearVibe_WP_System {
 					}
 
 					if ( $wpdb->last_error ) {
-						return new \WP_Error( 'simple_press_mpc_replace_error', $wpdb->last_error );
+						return new \WP_Error( 'mpc_clearvibe_wp_replace_error', $wpdb->last_error );
 					}
 				}
 			}
@@ -2522,7 +2562,7 @@ class MPC_ClearVibe_WP_System {
 	 */
 	public static function update_core( $input = null ): array|\WP_Error {
 		if ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) {
-			return new \WP_Error( 'simple_press_mpc_file_mods_disabled', __( 'File modifications are disabled (DISALLOW_FILE_MODS).', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_file_mods_disabled', __( 'File modifications are disabled (DISALLOW_FILE_MODS).', 'mpc-clearvibe-wp' ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -2544,7 +2584,7 @@ class MPC_ClearVibe_WP_System {
 		}
 
 		if ( null === $update ) {
-			return new \WP_Error( 'simple_press_mpc_no_update', __( 'No WordPress core update is available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_update', __( 'No WordPress core update is available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! class_exists( 'Core_Upgrader' ) ) {
@@ -2576,7 +2616,7 @@ class MPC_ClearVibe_WP_System {
 		require_once ABSPATH . 'wp-admin/includes/schema.php';
 
 		if ( ! function_exists( 'wp_upgrade' ) ) {
-			return new \WP_Error( 'simple_press_mpc_unsupported', __( 'wp_upgrade is not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_unsupported', __( 'wp_upgrade is not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		wp_upgrade();
@@ -2597,7 +2637,7 @@ class MPC_ClearVibe_WP_System {
 		require_once ABSPATH . 'wp-admin/includes/update.php';
 
 		if ( ! function_exists( 'verify_file_checksums' ) ) {
-			return new \WP_Error( 'simple_press_mpc_unsupported', __( 'Checksum verification is not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_unsupported', __( 'Checksum verification is not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$version   = get_bloginfo( 'version' );
@@ -2609,7 +2649,7 @@ class MPC_ClearVibe_WP_System {
 		}
 
 		if ( ! is_array( $checksums ) ) {
-			return new \WP_Error( 'simple_press_mpc_no_checksums', __( 'Could not retrieve checksums from wordpress.org.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_checksums', __( 'Could not retrieve checksums from wordpress.org.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$modified = array();
@@ -2649,12 +2689,12 @@ class MPC_ClearVibe_WP_System {
 		$structure = isset( $input['structure'] ) ? trim( (string) $input['structure'] ) : '';
 
 		if ( '' === $structure ) {
-			return new \WP_Error( 'simple_press_mpc_missing_structure', __( 'Permalink structure is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_structure', __( 'Permalink structure is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		global $wp_rewrite;
 		if ( ! is_object( $wp_rewrite ) ) {
-			return new \WP_Error( 'simple_press_mpc_no_rewrite', __( 'Rewrite engine is not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_rewrite', __( 'Rewrite engine is not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$wp_rewrite->set_permalink_structure( $structure );
@@ -2789,7 +2829,7 @@ class MPC_ClearVibe_WP_System {
 
 		if ( '' !== $constant ) {
 			if ( in_array( $constant, $redacted, true ) ) {
-				return new \WP_Error( 'simple_press_mpc_config_redacted', __( 'This constant is redacted for security.', 'mpc-clearvibe-wp' ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_config_redacted', __( 'This constant is redacted for security.', 'mpc-clearvibe-wp' ) );
 			}
 
 			$value = defined( $constant ) ? constant( $constant ) : null;
@@ -2897,12 +2937,12 @@ class MPC_ClearVibe_WP_System {
 		if ( '' !== $plugin ) {
 			if ( ! isset( $purgers[ $plugin ] ) ) {
 				/* translators: %s: cache plugin slug */
-				return new \WP_Error( 'simple_press_mpc_unknown_cache_plugin', sprintf( __( 'Unknown cache plugin: %s.', 'mpc-clearvibe-wp' ), $plugin ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_unknown_cache_plugin', sprintf( __( 'Unknown cache plugin: %s.', 'mpc-clearvibe-wp' ), $plugin ) );
 			}
 			$result = $purgers[ $plugin ]();
 			if ( ! $result ) {
 				/* translators: %s: cache plugin slug */
-				return new \WP_Error( 'simple_press_mpc_purge_failed', sprintf( __( 'Cache plugin "%s" is not active.', 'mpc-clearvibe-wp' ), $plugin ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_purge_failed', sprintf( __( 'Cache plugin "%s" is not active.', 'mpc-clearvibe-wp' ), $plugin ) );
 			}
 			/* translators: %s: cache plugin slug */
 			return array(
@@ -2922,6 +2962,6 @@ class MPC_ClearVibe_WP_System {
 			}
 		}
 
-		return new \WP_Error( 'simple_press_mpc_no_cache_plugin', __( 'No supported cache plugin is active.', 'mpc-clearvibe-wp' ) );
+		return new \WP_Error( 'mpc_clearvibe_wp_no_cache_plugin', __( 'No supported cache plugin is active.', 'mpc-clearvibe-wp' ) );
 	}
 }

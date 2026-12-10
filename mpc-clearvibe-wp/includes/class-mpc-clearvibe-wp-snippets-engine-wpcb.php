@@ -269,7 +269,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 		global $wpdb;
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		$map   = self::wpcb_schema();
 		$table = self::wpcb_table();
@@ -278,7 +278,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$idcol} = %d", $id ) );
 		if ( ! $row ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				/* translators: %d: snippet ID */
 				sprintf( __( 'No snippet with id %d.', 'mpc-clearvibe-wp' ), $id )
 			);
@@ -330,7 +330,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 	private static function wpcb_create_snippet( array $input ) {
 		$map = self::wpcb_schema();
 		if ( ! isset( $map['title'], $map['code'] ) ) {
-			return new \WP_Error( 'simple_press_mpc_wpcb_schema', __( 'WPCodeBox table schema is unrecognized — cannot write safely.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_wpcb_schema', __( 'WPCodeBox table schema is unrecognized — cannot write safely.', 'mpc-clearvibe-wp' ) );
 		}
 		$data = self::wpcb_validate( $input, null );
 		if ( is_wp_error( $data ) ) {
@@ -347,7 +347,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$ok = $wpdb->insert( self::wpcb_table(), $row );
 		if ( ! $ok ) {
-			return new \WP_Error( 'simple_press_mpc_wpcb_save_failed', __( 'WPCodeBox did not save the snippet.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_wpcb_save_failed', __( 'WPCodeBox did not save the snippet.', 'mpc-clearvibe-wp' ) );
 		}
 		$id = (int) $wpdb->insert_id;
 
@@ -372,19 +372,19 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 		global $wpdb;
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		$map   = self::wpcb_schema();
 		$table = self::wpcb_table();
 		if ( ! isset( $map['title'], $map['code'] ) ) {
-			return new \WP_Error( 'simple_press_mpc_wpcb_schema', __( 'WPCodeBox table schema is unrecognized — cannot write safely.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_wpcb_schema', __( 'WPCodeBox table schema is unrecognized — cannot write safely.', 'mpc-clearvibe-wp' ) );
 		}
 		$idcol = sanitize_key( $map['id'] ?? 'id' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table/$idcol come from introspected schema, not user input.
 		$existing = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$idcol} = %d", $id ) );
 		if ( ! $existing ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				/* translators: %d: snippet ID */
 				sprintf( __( 'No snippet with id %d.', 'mpc-clearvibe-wp' ), $id )
 			);
@@ -428,7 +428,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 		global $wpdb;
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		$map = self::wpcb_schema();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -467,11 +467,11 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 		global $wpdb;
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		$map = self::wpcb_schema();
 		if ( ! isset( $map['active'] ) ) {
-			return new \WP_Error( 'simple_press_mpc_wpcb_schema', __( 'WPCodeBox table has no enabled/active column — cannot toggle.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_wpcb_schema', __( 'WPCodeBox table has no enabled/active column — cannot toggle.', 'mpc-clearvibe-wp' ) );
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->update( self::wpcb_table(), array( $map['active'] => $active ), array( ( $map['id'] ?? 'id' ) => $id ) );
@@ -492,10 +492,26 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 			return $existing && $col && isset( $existing->{$col} ) ? $existing->{$col} : null;
 		};
 
-		$type = isset( $params['code_type'] ) ? sanitize_key( (string) $params['code_type'] ) : ( (string) $get( 'code_type' ) ?: 'php' );
+		if ( isset( $params['code_type'] ) ) {
+			$type = sanitize_key( (string) $params['code_type'] );
+		} elseif ( $existing ) {
+			// Fail closed: an existing row with an empty/unknown stored type
+			// must not be guessed as PHP — that would run token_get_all on
+			// JS/CSS and reject valid code (or mis-flag the type).
+			$type = sanitize_key( (string) $get( 'code_type' ) );
+			if ( '' === $type ) {
+				return new \WP_Error(
+					'mpc_clearvibe_wp_invalid_snippet_type',
+					/* translators: %s: comma-separated valid values */
+					sprintf( __( 'The stored snippet has no code type. Pass code_type explicitly (one of: %s).', 'mpc-clearvibe-wp' ), implode( ', ', self::LITE_TYPES ) )
+				);
+			}
+		} else {
+			$type = 'php';
+		}
 		if ( ! in_array( $type, self::LITE_TYPES, true ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_type',
+				'mpc_clearvibe_wp_invalid_snippet_type',
 				/* translators: 1: code_type value, 2: comma-separated valid values */
 				sprintf( __( 'Unknown code_type "%1$s". Valid: %2$s.', 'mpc-clearvibe-wp' ), $type, implode( ', ', self::LITE_TYPES ) )
 			);
@@ -518,14 +534,14 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCB extends MPC_ClearVibe_WP_Snippets {
 		}
 		$code     = isset( $params['code'] ) ? (string) $params['code'] : (string) $get( 'code' );
 		if ( '' === trim( $code ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_snippet_code', __( 'Snippet code is empty.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_snippet_code', __( 'Snippet code is empty.', 'mpc-clearvibe-wp' ) );
 		}
 		if ( in_array( $type, self::SERVER_EXEC_TYPES, true ) && preg_match( '/^\s*<\?(php\b|=)?/i', $code ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_snippet_code', __( 'PHP snippets must not include the <?php opening tag — the engine adds the execution context.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_snippet_code', __( 'PHP snippets must not include the <?php opening tag — the engine adds the execution context.', 'mpc-clearvibe-wp' ) );
 		}
 		$title = isset( $params['title'] ) ? sanitize_text_field( (string) $params['title'] ) : ( (string) $get( 'title' ) );
 		if ( '' === $title ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_snippet_code', __( 'Snippet title is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_snippet_code', __( 'Snippet title is required.', 'mpc-clearvibe-wp' ) );
 		}
 		return array( 'title' => $title, 'code' => $code, 'code_type' => $type, 'location' => $location );
 	}

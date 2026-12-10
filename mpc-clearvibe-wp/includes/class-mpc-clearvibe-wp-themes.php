@@ -466,12 +466,12 @@ class MPC_ClearVibe_WP_Themes {
 		$slug  = $input['slug'] ?? '';
 
 		if ( ! $slug ) {
-			return new \WP_Error( 'simple_press_mpc_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$theme = wp_get_theme( $slug );
 		if ( ! $theme->exists() ) {
-			return new \WP_Error( 'simple_press_mpc_theme_not_found', __( 'Theme not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_theme_not_found', __( 'Theme not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$current = get_site_transient( 'update_themes' );
@@ -502,14 +502,14 @@ class MPC_ClearVibe_WP_Themes {
 		$slug  = $input['slug'] ?? '';
 
 		if ( ! $slug ) {
-			return new \WP_Error( 'simple_press_mpc_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		self::load_admin_files();
 
 		$theme = wp_get_theme( $slug );
 		if ( ! $theme->exists() ) {
-			return new \WP_Error( 'simple_press_mpc_theme_not_found', __( 'Theme not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_theme_not_found', __( 'Theme not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		switch_theme( $slug );
@@ -531,11 +531,11 @@ class MPC_ClearVibe_WP_Themes {
 		$slug  = $input['slug'] ?? '';
 
 		if ( ! $slug ) {
-			return new \WP_Error( 'simple_press_mpc_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( get_stylesheet() === $slug ) {
-			return new \WP_Error( 'simple_press_mpc_active_theme', __( 'Cannot delete the active theme.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_active_theme', __( 'Cannot delete the active theme.', 'mpc-clearvibe-wp' ) );
 		}
 
 		self::load_admin_files();
@@ -562,7 +562,7 @@ class MPC_ClearVibe_WP_Themes {
 		$slug  = $input['slug'] ?? '';
 
 		if ( ! $slug ) {
-			return new \WP_Error( 'simple_press_mpc_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		self::load_admin_files();
@@ -570,7 +570,7 @@ class MPC_ClearVibe_WP_Themes {
 
 		$current = get_site_transient( 'update_themes' );
 		if ( empty( $current->response[ $slug ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_no_update', __( 'No update available for this theme.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_update', __( 'No update available for this theme.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$before_theme   = wp_get_theme( $slug );
@@ -590,12 +590,12 @@ class MPC_ClearVibe_WP_Themes {
 		$after_version = $after_theme->get( 'Version' );
 
 		if ( ! $after_theme->exists() ) {
-			return new \WP_Error( 'simple_press_mpc_update_failed', __( 'Theme disappeared after update.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_update_failed', __( 'Theme disappeared after update.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $before_version && $after_version && version_compare( $after_version, $before_version, '<=' ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_update_version_mismatch',
+				'mpc_clearvibe_wp_update_version_mismatch',
 				/* translators: 1: before version, 2: after version */
 				sprintf( __( 'Theme version did not advance (%1$s -> %2$s).', 'mpc-clearvibe-wp' ), $before_version, $after_version )
 			);
@@ -603,7 +603,7 @@ class MPC_ClearVibe_WP_Themes {
 
 		if ( $before_active !== $after_active ) {
 			return new \WP_Error(
-				'simple_press_mpc_update_activation_mismatch',
+				'mpc_clearvibe_wp_update_activation_mismatch',
 				$after_active
 					? __( 'Theme became active after update unexpectedly.', 'mpc-clearvibe-wp' )
 					: __( 'Theme became inactive after update unexpectedly.', 'mpc-clearvibe-wp' )
@@ -630,7 +630,7 @@ class MPC_ClearVibe_WP_Themes {
 		$slug  = $input['slug'] ?? '';
 
 		if ( ! $slug ) {
-			return new \WP_Error( 'simple_press_mpc_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_slug', __( 'Theme slug is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		self::load_upgrader();
@@ -660,7 +660,15 @@ class MPC_ClearVibe_WP_Themes {
 		$source = $input['source'] ?? '';
 
 		if ( ! $source ) {
-			return new \WP_Error( 'simple_press_mpc_missing_source', __( 'Theme source is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_source', __( 'Theme source is required.', 'mpc-clearvibe-wp' ) );
+		}
+
+		// Defense in depth: the loader already wraps this ability with the
+		// code-write gate, but check again so a direct call cannot resolve
+		// or process a ZIP while code writes are disabled.
+		$allowed = MPC_ClearVibe_WP_Security::require_code_write_enabled( 'mpc-clearvibe-wp/themes-install-zip' );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
 		}
 
 		$resolved = MPC_ClearVibe_WP_Security::resolve_zip_source( $source );
@@ -782,7 +790,7 @@ class MPC_ClearVibe_WP_Themes {
 		$value = array_key_exists( 'value', $input ) ? $input['value'] : null;
 
 		if ( '' === $key ) {
-			return new \WP_Error( 'simple_press_mpc_missing_key', __( 'Theme mod key is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_key', __( 'Theme mod key is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( null === $value ) {

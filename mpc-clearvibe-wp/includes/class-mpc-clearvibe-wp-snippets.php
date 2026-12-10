@@ -787,7 +787,7 @@ class MPC_ClearVibe_WP_Snippets {
 
 		if ( in_array( $type, self::PRO_TYPES, true ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_type',
+				'mpc_clearvibe_wp_invalid_snippet_type',
 				sprintf(
 					/* translators: 1: code type, 2: valid types */
 					__( 'Code type "%1$s" requires WPCode Pro and is not supported. Valid types: %2$s.', 'mpc-clearvibe-wp' ),
@@ -799,7 +799,7 @@ class MPC_ClearVibe_WP_Snippets {
 
 		if ( ! in_array( $type, self::LITE_TYPES, true ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_type',
+				'mpc_clearvibe_wp_invalid_snippet_type',
 				sprintf(
 					/* translators: 1: code type, 2: valid types */
 					__( 'Unknown code_type "%1$s". Valid types: %2$s.', 'mpc-clearvibe-wp' ),
@@ -820,7 +820,7 @@ class MPC_ClearVibe_WP_Snippets {
 		$valid = self::registered_locations();
 		if ( ! in_array( $location, $valid, true ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_location',
+				'mpc_clearvibe_wp_invalid_snippet_location',
 				sprintf(
 					/* translators: 1: location slug, 2: valid slugs */
 					__( 'Unknown location "%1$s". Locations registered on this site: %2$s.', 'mpc-clearvibe-wp' ),
@@ -839,7 +839,7 @@ class MPC_ClearVibe_WP_Snippets {
 
 		if ( '' === trim( $code ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_code',
+				'mpc_clearvibe_wp_invalid_snippet_code',
 				__( 'Snippet code is empty.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -847,7 +847,7 @@ class MPC_ClearVibe_WP_Snippets {
 		// PHP snippets (php and universal) must not include the <?php opening tag.
 		if ( in_array( $type, self::SERVER_EXEC_TYPES, true ) && preg_match( '/^\s*<\?(php\b|=)?/i', $code ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_code',
+				'mpc_clearvibe_wp_invalid_snippet_code',
 				__( 'PHP snippets must not include the <?php opening tag — the engine adds the execution context. Resubmit the code without it.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -861,7 +861,7 @@ class MPC_ClearVibe_WP_Snippets {
 
 		if ( '' === $title ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_code',
+				'mpc_clearvibe_wp_invalid_snippet_code',
 				__( 'Snippet title is required.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -921,7 +921,7 @@ class MPC_ClearVibe_WP_Snippets {
 			@token_get_all( $source, TOKEN_PARSE );
 		} catch ( \Error $e ) {
 			return new \WP_Error(
-				'simple_press_mpc_php_syntax',
+				'mpc_clearvibe_wp_php_syntax',
 				sprintf(
 					/* translators: 1: error details */
 					__( 'Syntax error in snippet: %1$s', 'mpc-clearvibe-wp' ),
@@ -992,7 +992,7 @@ class MPC_ClearVibe_WP_Snippets {
 	 */
 	protected static function engine_missing_error(): \WP_Error {
 		return new \WP_Error(
-			'simple_press_mpc_snippets_missing',
+			'mpc_clearvibe_wp_snippets_missing',
 			__( 'No supported snippets plugin is active. Install WPCode, Code Snippets, or WPCodeBox 2.', 'mpc-clearvibe-wp' )
 		);
 	}

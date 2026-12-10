@@ -38,7 +38,7 @@ class MPC_ClearVibe_WP_Design_Lint {
 
 		if ( true !== $allowed ) {
 			return new \WP_Error(
-				'simple_press_mpc_content_preflight_blocked',
+				'mpc_clearvibe_wp_content_preflight_blocked',
 				__( 'Content write blocked by site policy.', 'mpc-clearvibe-wp' )
 			);
 		}

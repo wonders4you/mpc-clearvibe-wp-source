@@ -237,7 +237,7 @@ class MPC_ClearVibe_WP_Jobs {
 		try {
 			$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( (string) $job['ability'] ) : null;
 			if ( null === $ability ) {
-				$result = new \WP_Error( 'simple_press_mpc_job_ability_missing', __( 'Job ability is no longer registered.', 'mpc-clearvibe-wp' ) );
+				$result = new \WP_Error( 'mpc_clearvibe_wp_job_ability_missing', __( 'Job ability is no longer registered.', 'mpc-clearvibe-wp' ) );
 			} else {
 				$result = $ability->execute( $job['input'] );
 			}
@@ -409,7 +409,7 @@ class MPC_ClearVibe_WP_Jobs {
 		$job    = self::describe( $job_id );
 
 		if ( empty( $job ) ) {
-			return new \WP_Error( 'simple_press_mpc_job_not_found', __( 'Job not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_job_not_found', __( 'Job not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return $job;

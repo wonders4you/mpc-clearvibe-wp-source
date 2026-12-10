@@ -29,8 +29,8 @@ class MPC_ClearVibe_WP_Gp_Elements extends MPC_ClearVibe_WP_For_GeneratePress {
 		self::reg( $p . 'update-layout-element', 'Update GP Layout element', 'Updates a Layout Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content_layout' => array( 'type' => 'string' ), 'sidebar_layout' => array( 'type' => 'string' ), 'footer_layout' => array( 'type' => 'string' ), 'header_layout' => array( 'type' => 'string' ), 'disable_title' => array( 'type' => 'boolean' ), 'disable_elements' => array( 'type' => 'array' ) ), array( __CLASS__, 'update_layout_element' ) );
 		self::reg( $p . 'create-header-element', 'Create GP Header element', 'Creates a Header Element (page hero).', self::CATEGORY_ELEMENTS, array( 'title' => array( 'type' => 'string', 'required' => true ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'image_id' => array( 'type' => 'integer' ), 'background_color' => array( 'type' => 'string' ), 'text_color' => array( 'type' => 'string' ), 'link_color' => array( 'type' => 'string' ), 'padding' => array( 'type' => 'string' ), 'parallax' => array( 'type' => 'boolean' ), 'full_screen' => array( 'type' => 'boolean' ), 'vertical_center' => array( 'type' => 'boolean' ), 'min_height' => array( 'type' => 'integer' ) ), array( __CLASS__, 'create_header_element' ) );
 		self::reg( $p . 'update-header-element', 'Update GP Header element', 'Updates a Header Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'image_id' => array( 'type' => 'integer' ), 'background_color' => array( 'type' => 'string' ), 'text_color' => array( 'type' => 'string' ), 'link_color' => array( 'type' => 'string' ), 'padding' => array( 'type' => 'string' ), 'parallax' => array( 'type' => 'boolean' ), 'full_screen' => array( 'type' => 'boolean' ), 'vertical_center' => array( 'type' => 'boolean' ), 'min_height' => array( 'type' => 'integer' ) ), array( __CLASS__, 'update_header_element' ) );
-		self::reg( $p . 'create-block-element', 'Create GP Block element', 'Creates a Block Element (Gutenberg at hook).', self::CATEGORY_ELEMENTS, array( 'title' => array( 'type' => 'string', 'required' => true ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'hook' => array( 'type' => 'string' ), 'priority' => array( 'type' => 'integer' ) ), array( __CLASS__, 'create_block_element' ) );
-		self::reg( $p . 'update-block-element', 'Update GP Block element', 'Updates a Block Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content' => array( 'type' => 'string', 'format' => 'html' ), 'hook' => array( 'type' => 'string' ), 'priority' => array( 'type' => 'integer' ) ), array( __CLASS__, 'update_block_element' ) );
+		self::reg( $p . 'create-block-element', 'Create GP Block element', 'Creates a Block Element (Gutenberg at hook).', self::CATEGORY_ELEMENTS, array( 'title' => array( 'type' => 'string', 'required' => true ), 'content' => array( 'type' => 'string', 'format' => 'raw' ), 'hook' => array( 'type' => 'string' ), 'priority' => array( 'type' => 'integer' ) ), array( __CLASS__, 'create_block_element' ) );
+		self::reg( $p . 'update-block-element', 'Update GP Block element', 'Updates a Block Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'title' => array( 'type' => 'string' ), 'content' => array( 'type' => 'string', 'format' => 'raw' ), 'hook' => array( 'type' => 'string' ), 'priority' => array( 'type' => 'integer' ) ), array( __CLASS__, 'update_block_element' ) );
 		self::reg( $p . 'delete-element', 'Delete GP element', 'Deletes a GP Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'force' => array( 'type' => 'boolean' ) ), array( __CLASS__, 'delete_element' ) );
 		self::reg( $p . 'get-element-display-rules', 'Get GP element display rules', 'Gets display rules for an Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ) ), array( __CLASS__, 'get_element_display_rules' ) );
 		self::reg( $p . 'update-element-display-rules', 'Update GP element display rules', 'Updates display rules for an Element.', self::CATEGORY_ELEMENTS, array( 'id' => array( 'type' => 'integer', 'required' => true ), 'rules' => array( 'type' => 'object', 'required' => true ) ), array( __CLASS__, 'update_element_display_rules' ) );
@@ -50,7 +50,7 @@ class MPC_ClearVibe_WP_Gp_Elements extends MPC_ClearVibe_WP_For_GeneratePress {
 		self::reg( $p . 'upsert-block-element', 'Upsert GP Block Element', 'Idempotently creates or updates a native GP Block Element at a stable slug with exact display conditions.', self::CATEGORY_ELEMENTS, array(
 			'title' => array( 'type' => 'string', 'required' => true ),
 			'slug' => array( 'type' => 'string', 'required' => true ),
-			'content' => array( 'type' => 'string', 'format' => 'html' ),
+			'content' => array( 'type' => 'string', 'format' => 'raw' ),
 			'block_type' => array( 'type' => 'string', 'required' => true ),
 			'hook' => array( 'type' => 'string' ),
 			'priority' => array( 'type' => 'integer' ),
@@ -93,7 +93,7 @@ class MPC_ClearVibe_WP_Gp_Elements extends MPC_ClearVibe_WP_For_GeneratePress {
 		}
 		$post_id = wp_insert_post( array(
 			'post_title'   => $input['title'] ?? 'Untitled Element',
-			'post_content' => $input['content'] ?? '',
+			'post_content' => wp_slash( (string) ( $input['content'] ?? '' ) ),
 			'post_type'    => 'gp_elements',
 			'post_status'  => 'publish',
 		), true );
@@ -139,7 +139,7 @@ class MPC_ClearVibe_WP_Gp_Elements extends MPC_ClearVibe_WP_For_GeneratePress {
 
 		$ud = array( 'ID' => $post->ID );
 		if ( isset( $input['title'] ) ) { $ud['post_title'] = $input['title']; }
-		if ( isset( $input['content'] ) ) { $ud['post_content'] = $input['content']; }
+		if ( isset( $input['content'] ) ) { $ud['post_content'] = wp_slash( (string) $input['content'] ); }
 		if ( count( $ud ) > 1 ) { wp_update_post( $ud ); }
 
 		if ( ( 'hook' === $type || 'block' === $type ) && isset( $input['hook'] ) ) {
@@ -335,7 +335,7 @@ class MPC_ClearVibe_WP_Gp_Elements extends MPC_ClearVibe_WP_For_GeneratePress {
 
 		$postarr = array(
 			'post_title'   => $title,
-			'post_content' => $input['content'] ?? '',
+			'post_content' => wp_slash( (string) ( $input['content'] ?? '' ) ),
 			'post_type'    => 'gp_elements',
 			'post_status'  => $status,
 		);

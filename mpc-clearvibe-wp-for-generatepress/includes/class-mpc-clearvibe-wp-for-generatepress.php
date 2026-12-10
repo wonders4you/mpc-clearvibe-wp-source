@@ -92,10 +92,11 @@ class MPC_ClearVibe_WP_For_GeneratePress extends MPC_ClearVibe_WP_Addon_Provider
 	);
 
 	/**
-	 * Add-on specific hooks: mark PHP-executing and settings-overwriting
-	 * abilities as dangerous.
+	 * Add-on specific hooks: keep all categories off by default and mark
+	 * PHP-executing and settings-overwriting abilities as dangerous.
 	 */
 	protected static function register_hooks(): void {
+		add_filter( 'mpc_clearvibe_wp_default_disabled_categories', array( __CLASS__, 'disable_by_default' ) );
 		add_filter( 'mpc_clearvibe_wp_dangerous_abilities', array( __CLASS__, 'register_dangerous_abilities' ) );
 	}
 

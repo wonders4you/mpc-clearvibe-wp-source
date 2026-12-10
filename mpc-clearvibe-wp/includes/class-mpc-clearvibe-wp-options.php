@@ -224,14 +224,14 @@ class MPC_ClearVibe_WP_Options {
 	 */
 	public static function get_option( $input = null ): array|\WP_Error {
 		$input  = is_array( $input ) ? $input : array();
-		$option = $input['option'] ?? '';
+		$option = trim( (string) ( $input['option'] ?? '' ) );
 
 		if ( ! $option ) {
-			return new \WP_Error( 'simple_press_mpc_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! self::is_option_safe( $option ) ) {
-			return new \WP_Error( 'simple_press_mpc_option_blocked', __( 'This option cannot be accessed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_blocked', __( 'This option cannot be accessed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$value = \get_option( $option, $input['default'] ?? false );
@@ -251,15 +251,15 @@ class MPC_ClearVibe_WP_Options {
 	 */
 	public static function update_option( $input = null ): array|\WP_Error {
 		$input  = is_array( $input ) ? $input : array();
-		$option = $input['option'] ?? '';
+		$option = trim( (string) ( $input['option'] ?? '' ) );
 		$value  = $input['value'] ?? null;
 
 		if ( ! $option ) {
-			return new \WP_Error( 'simple_press_mpc_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! self::is_option_updatable( $option ) ) {
-			return new \WP_Error( 'simple_press_mpc_option_blocked', __( 'This option cannot be updated.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_blocked', __( 'This option cannot be updated.', 'mpc-clearvibe-wp' ) );
 		}
 
 		\update_option( $option, $value );
@@ -284,7 +284,7 @@ class MPC_ClearVibe_WP_Options {
 		$prefix = isset( $input['prefix'] ) && is_string( $input['prefix'] ) ? trim( $input['prefix'] ) : '';
 		if ( '' === $prefix ) {
 			return new \WP_Error(
-				'simple_press_mpc_missing_prefix',
+				'mpc_clearvibe_wp_missing_prefix',
 				__( 'A non-empty option prefix is required.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -513,23 +513,23 @@ class MPC_ClearVibe_WP_Options {
 	 */
 	public static function add_option( $input = null ): array|\WP_Error {
 		$input  = is_array( $input ) ? $input : array();
-		$option = $input['option'] ?? '';
+		$option = trim( (string) ( $input['option'] ?? '' ) );
 		$value  = $input['value'] ?? null;
 		$auto   = $input['autoload'] ?? true;
 
 		if ( ! $option ) {
-			return new \WP_Error( 'simple_press_mpc_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! MPC_ClearVibe_WP_Security::is_option_safe( $option ) ) {
-			return new \WP_Error( 'simple_press_mpc_option_blocked', __( 'This option cannot be added.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_blocked', __( 'This option cannot be added.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$autoload = (bool) $auto;
 
 		$result = \add_option( $option, $value, '', $autoload ? 'yes' : 'no' );
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_add_failed', __( 'Failed to add option. It may already exist.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_add_failed', __( 'Failed to add option. It may already exist.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -547,19 +547,19 @@ class MPC_ClearVibe_WP_Options {
 	 */
 	public static function delete_option( $input = null ): array|\WP_Error {
 		$input  = is_array( $input ) ? $input : array();
-		$option = $input['option'] ?? '';
+		$option = trim( (string) ( $input['option'] ?? '' ) );
 
 		if ( ! $option ) {
-			return new \WP_Error( 'simple_press_mpc_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! MPC_ClearVibe_WP_Security::is_option_updatable( $option ) ) {
-			return new \WP_Error( 'simple_press_mpc_option_blocked', __( 'This option cannot be deleted.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_blocked', __( 'This option cannot be deleted.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = \delete_option( $option );
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_delete_failed', __( 'Failed to delete option.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_delete_failed', __( 'Failed to delete option.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -577,24 +577,24 @@ class MPC_ClearVibe_WP_Options {
 	 */
 	public static function set_autoload( $input = null ): array|\WP_Error {
 		$input  = is_array( $input ) ? $input : array();
-		$option = $input['option'] ?? '';
+		$option = trim( (string) ( $input['option'] ?? '' ) );
 		$auto   = $input['autoload'] ?? true;
 
 		if ( ! $option ) {
-			return new \WP_Error( 'simple_press_mpc_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! MPC_ClearVibe_WP_Security::is_option_updatable( $option ) ) {
-			return new \WP_Error( 'simple_press_mpc_option_blocked', __( 'This option cannot be updated.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_blocked', __( 'This option cannot be updated.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! function_exists( 'wp_set_option_autoload' ) ) {
-			return new \WP_Error( 'simple_press_mpc_unsupported', __( 'wp_set_option_autoload is not available. WordPress 6.7+ is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_unsupported', __( 'wp_set_option_autoload is not available. WordPress 6.7+ is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = \wp_set_option_autoload( $option, (bool) $auto );
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_autoload_failed', __( 'Failed to update option autoload.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_autoload_failed', __( 'Failed to update option autoload.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -765,17 +765,17 @@ class MPC_ClearVibe_WP_Options {
 	 */
 	public static function pluck_option( $input = null ): array|\WP_Error {
 		$input  = is_array( $input ) ? $input : array();
-		$option = $input['option'] ?? '';
+		$option = trim( (string) ( $input['option'] ?? '' ) );
 		$key    = isset( $input['key'] ) ? (string) $input['key'] : '';
 
 		if ( ! $option ) {
-			return new \WP_Error( 'simple_press_mpc_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
 		}
 		if ( '' === $key ) {
-			return new \WP_Error( 'simple_press_mpc_missing_key', __( 'Key path is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_key', __( 'Key path is required.', 'mpc-clearvibe-wp' ) );
 		}
 		if ( ! self::is_option_safe( $option ) ) {
-			return new \WP_Error( 'simple_press_mpc_option_blocked', __( 'This option cannot be accessed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_blocked', __( 'This option cannot be accessed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$value = \get_option( $option, null );
@@ -824,18 +824,18 @@ class MPC_ClearVibe_WP_Options {
 	 */
 	public static function patch_option( $input = null ): array|\WP_Error {
 		$input   = is_array( $input ) ? $input : array();
-		$option  = $input['option'] ?? '';
+		$option  = trim( (string) ( $input['option'] ?? '' ) );
 		$find    = isset( $input['find'] ) ? (string) $input['find'] : '';
 		$replace = isset( $input['replace'] ) ? (string) $input['replace'] : '';
 
 		if ( ! $option ) {
-			return new \WP_Error( 'simple_press_mpc_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_option', __( 'Option name is required.', 'mpc-clearvibe-wp' ) );
 		}
 		if ( '' === $find ) {
-			return new \WP_Error( 'simple_press_mpc_missing_find', __( 'Find string is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_find', __( 'Find string is required.', 'mpc-clearvibe-wp' ) );
 		}
 		if ( ! self::is_option_updatable( $option ) ) {
-			return new \WP_Error( 'simple_press_mpc_option_blocked', __( 'This option cannot be updated.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_option_blocked', __( 'This option cannot be updated.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$value = \get_option( $option, null );

@@ -754,11 +754,11 @@ class MPC_ClearVibe_WP_Users {
 		} elseif ( ! empty( $input['login'] ) ) {
 			$user = get_user_by( 'login', sanitize_text_field( $input['login'] ) );
 		} else {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'User ID or login is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'User ID or login is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! $user ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array_merge(
@@ -782,6 +782,16 @@ class MPC_ClearVibe_WP_Users {
 			if ( is_wp_error( $role_check ) ) {
 				return $role_check;
 			}
+		}
+
+		// A scoped bot must not choose the new account's password — that
+		// would mint a credential the bot could use on wp-login, outside
+		// its scope. It gets a generated password it never learns instead.
+		if ( MPC_ClearVibe_WP_Security::current_app_password_is_scoped() && ! empty( $input['user_pass'] ) ) {
+			return new \WP_Error(
+				'mpc_clearvibe_wp_scoped_identity_denied',
+				__( 'Scoped bot passwords cannot set passwords on created accounts.', 'mpc-clearvibe-wp' )
+			);
 		}
 
 		$userdata = array(
@@ -821,7 +831,22 @@ class MPC_ClearVibe_WP_Users {
 		$id    = isset( $input['id'] ) ? (int) $input['id'] : 0;
 
 		if ( ! get_userdata( $id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
+		}
+
+		// Scoped bot passwords may manage profiles but never identity or
+		// credentials — changing user_pass/user_email/role would let the
+		// bot take over the owner's account and escape its scope entirely
+		// through regular wp-login authentication.
+		if ( MPC_ClearVibe_WP_Security::current_app_password_is_scoped() ) {
+			foreach ( array( 'user_pass', 'user_email', 'role' ) as $sensitive ) {
+				if ( ! empty( $input[ $sensitive ] ) ) {
+					return new \WP_Error(
+						'mpc_clearvibe_wp_scoped_identity_denied',
+						__( 'Scoped bot passwords cannot change user credentials, email addresses, or roles.', 'mpc-clearvibe-wp' )
+					);
+				}
+			}
 		}
 
 		$userdata = array( 'ID' => $id );
@@ -865,15 +890,15 @@ class MPC_ClearVibe_WP_Users {
 		$reassign = $input['reassign'] ?? null;
 
 		if ( ! get_userdata( $id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( $id === get_current_user_id() ) {
-			return new \WP_Error( 'simple_press_mpc_cannot_delete_self', __( 'You cannot delete your own user account.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_cannot_delete_self', __( 'You cannot delete your own user account.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! current_user_can( 'delete_user', $id ) ) {
-			return new \WP_Error( 'simple_press_mpc_forbidden', __( 'You cannot delete this user.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_forbidden', __( 'You cannot delete this user.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$reassign_id = null !== $reassign ? (int) $reassign : null;
@@ -887,7 +912,7 @@ class MPC_ClearVibe_WP_Users {
 			return $result;
 		}
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_delete_failed', __( 'Failed to delete user.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_delete_failed', __( 'Failed to delete user.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -927,21 +952,28 @@ class MPC_ClearVibe_WP_Users {
 	 */
 	public static function create_app_password_for_user( int $user_id, string $name, $scopes, string $public_key = '' ): array|\WP_Error {
 		if ( $user_id < 1 || ! get_userdata( $user_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_user_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_user_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
-			return new \WP_Error( 'simple_press_mpc_app_passwords_unavailable', __( 'Application passwords are not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_app_passwords_unavailable', __( 'Application passwords are not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$name = sanitize_text_field( $name );
 		if ( '' === $name ) {
-			return new \WP_Error( 'simple_press_mpc_missing_name', __( 'A bot name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_name', __( 'A bot name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$scopes = MPC_ClearVibe_WP_Security::sanitize_scopes( $scopes );
 		if ( is_wp_error( $scopes ) ) {
 			return $scopes;
+		}
+
+		// A scoped bot may only mint passwords inside its own scope —
+		// otherwise it could request '*' and escape.
+		$scope_check = MPC_ClearVibe_WP_Security::assert_scopes_within_current( $scopes );
+		if ( is_wp_error( $scope_check ) ) {
+			return $scope_check;
 		}
 
 		$args = array(
@@ -985,7 +1017,7 @@ class MPC_ClearVibe_WP_Users {
 	 */
 	public static function revoke_app_password(): array|\WP_Error {
 		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
-			return new \WP_Error( 'simple_press_mpc_app_passwords_unavailable', __( 'Application passwords are not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_app_passwords_unavailable', __( 'Application passwords are not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$user_id = get_current_user_id();
@@ -997,7 +1029,7 @@ class MPC_ClearVibe_WP_Users {
 
 		if ( ! $uuid ) {
 			return new \WP_Error(
-				'simple_press_mpc_no_app_password',
+				'mpc_clearvibe_wp_no_app_password',
 				__( 'This request is not authenticated with an application password.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -1055,7 +1087,7 @@ class MPC_ClearVibe_WP_Users {
 
 		$roles = wp_roles()->roles;
 		if ( ! isset( $roles[ $role ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$data = $roles[ $role ];
@@ -1080,7 +1112,7 @@ class MPC_ClearVibe_WP_Users {
 		$caps         = $input['capabilities'] ?? array();
 
 		if ( ! $role || ! $display_name ) {
-			return new \WP_Error( 'simple_press_mpc_missing_args', __( 'Role and display name are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_args', __( 'Role and display name are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$capabilities = array();
@@ -1098,7 +1130,7 @@ class MPC_ClearVibe_WP_Users {
 
 		$result = add_role( sanitize_key( $role ), $display_name, $capabilities );
 		if ( is_null( $result ) ) {
-			return new \WP_Error( 'simple_press_mpc_role_exists', __( 'Role already exists.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_role_exists', __( 'Role already exists.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -1118,16 +1150,16 @@ class MPC_ClearVibe_WP_Users {
 		$role  = $input['role'] ?? '';
 
 		if ( ! $role ) {
-			return new \WP_Error( 'simple_press_mpc_missing_role', __( 'Role is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_role', __( 'Role is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$roles = wp_roles()->roles;
 		if ( ! isset( $roles[ $role ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( MPC_ClearVibe_WP_Security::is_builtin_role( $role ) ) {
-			return new \WP_Error( 'simple_press_mpc_protected_role', __( 'Built-in roles cannot be deleted.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_protected_role', __( 'Built-in roles cannot be deleted.', 'mpc-clearvibe-wp' ) );
 		}
 
 		remove_role( $role );
@@ -1150,12 +1182,12 @@ class MPC_ClearVibe_WP_Users {
 		$cap   = $input['cap'] ?? $input['capability'] ?? '';
 
 		if ( ! $role || ! $cap ) {
-			return new \WP_Error( 'simple_press_mpc_missing_args', __( 'Role and capability are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_args', __( 'Role and capability are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$role_obj = get_role( $role );
 		if ( ! $role_obj ) {
-			return new \WP_Error( 'simple_press_mpc_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$cap_check = MPC_ClearVibe_WP_Security::assert_can_grant_cap( (string) $cap );
@@ -1183,16 +1215,16 @@ class MPC_ClearVibe_WP_Users {
 		$cap   = $input['cap'] ?? $input['capability'] ?? '';
 
 		if ( ! $role || ! $cap ) {
-			return new \WP_Error( 'simple_press_mpc_missing_args', __( 'Role and capability are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_args', __( 'Role and capability are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( 'administrator' === $role ) {
-			return new \WP_Error( 'simple_press_mpc_protected_role', __( 'The administrator role cannot be modified this way.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_protected_role', __( 'The administrator role cannot be modified this way.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$role_obj = get_role( $role );
 		if ( ! $role_obj ) {
-			return new \WP_Error( 'simple_press_mpc_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_role_not_found', __( 'Role not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$role_obj->remove_cap( sanitize_key( (string) $cap ) );
@@ -1215,7 +1247,7 @@ class MPC_ClearVibe_WP_Users {
 
 		$user = get_userdata( $user_id );
 		if ( ! $user ) {
-			return new \WP_Error( 'simple_press_mpc_user_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_user_not_found', __( 'User not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(

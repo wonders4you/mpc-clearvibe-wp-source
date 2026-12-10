@@ -22,6 +22,13 @@ class MPC_ClearVibe_WP_For_Elementor extends MPC_ClearVibe_WP_Addon_Provider {
 	const CATEGORY_MAINT   = 'elementor-maintenance';
 
 	/**
+	 * Add-on specific hooks: keep all categories off by default.
+	 */
+	protected static function register_hooks(): void {
+		add_filter( 'mpc_clearvibe_wp_default_disabled_categories', array( __CLASS__, 'disable_by_default' ) );
+	}
+
+	/**
 	 * Plugin text domain.
 	 */
 	protected static function text_domain(): string {

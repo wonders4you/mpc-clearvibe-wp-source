@@ -27,7 +27,7 @@ class MPC_ClearVibe_WP_Approvals {
 	/**
 	 * Option name for the "require admin approval" toggle.
 	 */
-	const REQUIRE_OPTION = 'simple_press_mpc_require_admin_approval';
+	const REQUIRE_OPTION = 'mpc_clearvibe_wp_require_admin_approval';
 
 	/**
 	 * Maximum number of op records kept at once.
@@ -363,15 +363,15 @@ class MPC_ClearVibe_WP_Approvals {
 	public static function approve( string $op_id, int $admin_id ) {
 		$ops = self::get_ops();
 		if ( ! isset( $ops[ $op_id ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_op_not_found', __( 'Operation not found or expired.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_op_not_found', __( 'Operation not found or expired.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$op = $ops[ $op_id ];
 		if ( 'pending' !== ( $op['status'] ?? '' ) ) {
-			return new \WP_Error( 'simple_press_mpc_op_not_pending', __( 'Operation is not pending approval.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_op_not_pending', __( 'Operation is not pending approval.', 'mpc-clearvibe-wp' ) );
 		}
 		if ( (int) $op['expires'] < time() ) {
-			return new \WP_Error( 'simple_press_mpc_op_expired', __( 'Operation has expired.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_op_expired', __( 'Operation has expired.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$op['status']      = 'approved';
@@ -396,7 +396,7 @@ class MPC_ClearVibe_WP_Approvals {
 	public static function deny( string $op_id, int $admin_id ) {
 		$ops = self::get_ops();
 		if ( ! isset( $ops[ $op_id ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_op_not_found', __( 'Operation not found or expired.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_op_not_found', __( 'Operation not found or expired.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$op           = $ops[ $op_id ];
@@ -426,7 +426,7 @@ class MPC_ClearVibe_WP_Approvals {
 		$op = self::get_op( $op_id );
 		if ( null === $op ) {
 			return new \WP_Error(
-				'simple_press_mpc_op_not_found',
+				'mpc_clearvibe_wp_op_not_found',
 				__( 'Approval operation not found or expired.', 'mpc-clearvibe-wp' ),
 				array( 'cause' => 'approval_flow' )
 			);
@@ -434,7 +434,7 @@ class MPC_ClearVibe_WP_Approvals {
 
 		if ( ! self::proof_valid( $op ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_op_tampered',
+				'mpc_clearvibe_wp_op_tampered',
 				__( 'Approval operation record failed integrity check.', 'mpc-clearvibe-wp' ),
 				array( 'cause' => 'approval_flow' )
 			);
@@ -442,7 +442,7 @@ class MPC_ClearVibe_WP_Approvals {
 
 		if ( ( $op['ability'] ?? '' ) !== $ability_name ) {
 			return new \WP_Error(
-				'simple_press_mpc_op_mismatch',
+				'mpc_clearvibe_wp_op_mismatch',
 				__( 'Approval operation does not match this ability.', 'mpc-clearvibe-wp' ),
 				array( 'cause' => 'approval_flow' )
 			);
@@ -453,7 +453,7 @@ class MPC_ClearVibe_WP_Approvals {
 		// the same capability.
 		if ( (int) ( $op['user_id'] ?? 0 ) !== (int) get_current_user_id() ) {
 			return new \WP_Error(
-				'simple_press_mpc_op_user_mismatch',
+				'mpc_clearvibe_wp_op_user_mismatch',
 				__( 'Approval operation belongs to a different user.', 'mpc-clearvibe-wp' ),
 				array( 'cause' => 'approval_flow' )
 			);
@@ -462,7 +462,7 @@ class MPC_ClearVibe_WP_Approvals {
 		if ( 'approved' !== ( $op['status'] ?? '' ) ) {
 			$status = (string) ( $op['status'] ?? 'unknown' );
 			return new \WP_Error(
-				'simple_press_mpc_op_not_approved',
+				'mpc_clearvibe_wp_op_not_approved',
 				/* translators: %s: operation status */
 				sprintf( __( 'Operation has not been approved yet (status: %s).', 'mpc-clearvibe-wp' ), $status ),
 				array( 'cause' => 'approval_flow' )
@@ -472,7 +472,7 @@ class MPC_ClearVibe_WP_Approvals {
 		// Input drift: the retried call must match what was approved.
 		if ( self::input_hash( $input ) !== ( $op['input_hash'] ?? '' ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_op_input_drift',
+				'mpc_clearvibe_wp_op_input_drift',
 				__( 'Input differs from the approved operation. Re-request approval.', 'mpc-clearvibe-wp' ),
 				array( 'cause' => 'approval_flow' )
 			);
@@ -483,7 +483,7 @@ class MPC_ClearVibe_WP_Approvals {
 			$fresh = self::generate_preview( $execute, $input );
 			if ( is_wp_error( $fresh ) || self::preview_hash( $fresh ) !== $op['preview_hash'] ) {
 				return new \WP_Error(
-					'simple_press_mpc_op_state_drift',
+					'mpc_clearvibe_wp_op_state_drift',
 					__( 'Site state changed since approval. Re-request approval.', 'mpc-clearvibe-wp' ),
 					array( 'cause' => 'conflict' )
 				);
@@ -533,7 +533,7 @@ class MPC_ClearVibe_WP_Approvals {
 			$op      = $created['op'];
 
 			return new \WP_Error(
-				'simple_press_mpc_approval_required',
+				'mpc_clearvibe_wp_approval_required',
 				/* translators: %s: operation id */
 				sprintf( __( 'Approval request created. Ask a site administrator to approve operation "%s" in the ClearVibe AI settings page, then retry with confirm_dangerous_action set to that op id.', 'mpc-clearvibe-wp' ), $created['op_id'] ),
 				array(

@@ -69,12 +69,12 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 	private static function cs_get_snippet( array $input ) {
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		$snippet = \Code_Snippets\get_snippet( $id );
 		if ( ! $snippet || 0 === (int) $snippet->id ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				/* translators: %d: snippet ID */
 				sprintf( __( 'No snippet with id %d.', 'mpc-clearvibe-wp' ), $id )
 			);
@@ -149,7 +149,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 		);
 		$saved = \Code_Snippets\save_snippet( $snippet );
 		if ( ! $saved || 0 === (int) $saved->id ) {
-			return new \WP_Error( 'simple_press_mpc_cs_save_failed', __( 'Code Snippets did not save the snippet.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_cs_save_failed', __( 'Code Snippets did not save the snippet.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -172,12 +172,12 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 	private static function cs_update_snippet( array $input ) {
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		$existing = \Code_Snippets\get_snippet( $id );
 		if ( ! $existing || 0 === (int) $existing->id ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				/* translators: %d: snippet ID */
 				sprintf( __( 'No snippet with id %d.', 'mpc-clearvibe-wp' ), $id )
 			);
@@ -228,7 +228,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 	private static function cs_delete_snippet( array $input ) {
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		\Code_Snippets\delete_snippet( $id );
 		return array( 'success' => true, 'message' => __( 'Snippet deleted.', 'mpc-clearvibe-wp' ) );
@@ -243,7 +243,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 	private static function cs_activate_snippet( array $input ) {
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		\Code_Snippets\activate_snippet( $id );
 		return array( 'success' => true, 'active' => true, 'message' => __( 'Snippet activated successfully.', 'mpc-clearvibe-wp' ) );
@@ -258,7 +258,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 	private static function cs_deactivate_snippet( array $input ) {
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_id', __( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 		\Code_Snippets\deactivate_snippet( $id );
 		return array( 'success' => true, 'active' => false, 'message' => __( 'Snippet deactivated successfully.', 'mpc-clearvibe-wp' ) );
@@ -275,7 +275,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 		$type = isset( $params['code_type'] ) ? sanitize_key( (string) $params['code_type'] ) : ( $existing ? self::cs_scope_to_type( (string) $existing->scope ) : 'php' );
 		if ( ! in_array( $type, array( 'php', 'html', 'js', 'css' ), true ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_type',
+				'mpc_clearvibe_wp_invalid_snippet_type',
 				/* translators: %s: code_type value */
 				sprintf( __( 'Unknown code_type "%s". Code Snippets supports: php, html, js, css.', 'mpc-clearvibe-wp' ), $type )
 			);
@@ -291,21 +291,21 @@ class MPC_ClearVibe_WP_Snippets_Engine_CS extends MPC_ClearVibe_WP_Snippets {
 		$location  = isset( $params['location'] ) ? sanitize_key( (string) $params['location'] ) : ( $existing ? (string) $existing->scope : $default );
 		if ( ! in_array( $location, $scope_for[ $type ], true ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_invalid_snippet_location',
+				'mpc_clearvibe_wp_invalid_snippet_location',
 				/* translators: 1: location value, 2: code_type, 3: comma-separated valid scopes */
 				sprintf( __( 'Location "%1$s" is not valid for code_type "%2$s". Valid: %3$s.', 'mpc-clearvibe-wp' ), $location, $type, implode( ', ', $scope_for[ $type ] ) )
 			);
 		}
 		$code = isset( $params['code'] ) ? (string) $params['code'] : ( $existing ? (string) $existing->code : '' );
 		if ( '' === trim( $code ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_snippet_code', __( 'Snippet code is empty.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_snippet_code', __( 'Snippet code is empty.', 'mpc-clearvibe-wp' ) );
 		}
 		if ( in_array( $type, self::SERVER_EXEC_TYPES, true ) && preg_match( '/^\s*<\?(php\b|=)?/i', $code ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_snippet_code', __( 'PHP snippets must not include the <?php opening tag — the engine adds the execution context.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_snippet_code', __( 'PHP snippets must not include the <?php opening tag — the engine adds the execution context.', 'mpc-clearvibe-wp' ) );
 		}
 		$title = isset( $params['title'] ) ? sanitize_text_field( (string) $params['title'] ) : ( $existing ? (string) $existing->name : '' );
 		if ( '' === $title ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_snippet_code', __( 'Snippet title is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_snippet_code', __( 'Snippet title is required.', 'mpc-clearvibe-wp' ) );
 		}
 		return array( 'title' => $title, 'code' => $code, 'code_type' => $type, 'location' => $location );
 	}

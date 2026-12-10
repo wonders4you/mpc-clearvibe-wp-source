@@ -49,6 +49,7 @@ class MPC_ClearVibe_WP_Meta {
 			'show_in_rest' => true,
 			'mcp'          => array(
 				'type'        => 'tool',
+				'public'      => true,
 				'annotations' => array(
 					'readonly'    => $readonly,
 					'destructive' => $destructive,
@@ -224,11 +225,11 @@ class MPC_ClearVibe_WP_Meta {
 		$key    = isset( $input['key'] ) ? (string) $input['key'] : '';
 
 		if ( $id <= 0 || ! self::object_exists( $object_type, $id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', $cfg['not_found'] );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', $cfg['not_found'] );
 		}
 
 		if ( '' === $key ) {
-			return new \WP_Error( 'simple_press_mpc_missing_key', __( 'Meta key is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_key', __( 'Meta key is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_meta_key_allowed( $key, $object_type );
@@ -270,7 +271,7 @@ class MPC_ClearVibe_WP_Meta {
 			$value  = $input['value'] ?? '';
 			$result = call_user_func( $cfg['updater'], $id, $key, $value );
 			if ( false === $result ) {
-				return new \WP_Error( 'simple_press_mpc_meta_failed', __( 'Failed to update meta.', 'mpc-clearvibe-wp' ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_meta_failed', __( 'Failed to update meta.', 'mpc-clearvibe-wp' ) );
 			}
 
 			return array(
@@ -289,7 +290,7 @@ class MPC_ClearVibe_WP_Meta {
 		}
 
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_meta_failed', __( 'Failed to delete meta.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_meta_failed', __( 'Failed to delete meta.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(

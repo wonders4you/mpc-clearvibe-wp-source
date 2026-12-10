@@ -416,7 +416,7 @@ class MPC_ClearVibe_WP_Tools {
 		// Detect this and return an error instead of crashing.
 		if ( function_exists( 'wxr_cdata' ) ) {
 			return new \WP_Error(
-				'simple_press_mpc_export_already_run',
+				'mpc_clearvibe_wp_export_already_run',
 				__( 'WordPress export can only be run once per request due to a core limitation (wxr_cdata redeclaration).', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -474,7 +474,7 @@ class MPC_ClearVibe_WP_Tools {
 		$path     = trailingslashit( $dir ) . $filename;
 		$handle   = fopen( $path, 'wb' );
 		if ( false === $handle ) {
-			return new \WP_Error( 'simple_press_mpc_export_failed', __( 'Could not write the export file.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_export_failed', __( 'Could not write the export file.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$max      = MPC_ClearVibe_WP_Security::max_export_bytes();
@@ -527,11 +527,11 @@ class MPC_ClearVibe_WP_Tools {
 			wp_delete_file( $path );
 			if ( $overflow ) {
 				return new \WP_Error(
-					'simple_press_mpc_export_too_large',
+					'mpc_clearvibe_wp_export_too_large',
 					__( 'Export exceeded the 20 MB limit. Narrow the content type, author, or date range.', 'mpc-clearvibe-wp' )
 				);
 			}
-			return new \WP_Error( 'simple_press_mpc_export_failed', __( 'Failed to capture export output.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_export_failed', __( 'Failed to capture export output.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$relative = $relative_dir . '/' . $filename;
@@ -554,7 +554,7 @@ class MPC_ClearVibe_WP_Tools {
 	public static function export_dir() {
 		$uploads = wp_upload_dir();
 		if ( ! empty( $uploads['error'] ) ) {
-			return new \WP_Error( 'simple_press_mpc_uploads_missing', __( 'Uploads directory is not available.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_uploads_missing', __( 'Uploads directory is not available.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return trailingslashit( $uploads['basedir'] ) . self::EXPORT_DIR;
@@ -572,7 +572,7 @@ class MPC_ClearVibe_WP_Tools {
 		}
 
 		if ( ! wp_mkdir_p( $dir ) ) {
-			return new \WP_Error( 'simple_press_mpc_export_failed', __( 'Could not create the export directory.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_export_failed', __( 'Could not create the export directory.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$index = trailingslashit( $dir ) . 'index.php';
@@ -740,7 +740,7 @@ class MPC_ClearVibe_WP_Tools {
 		$rate_start = is_array( $rate_state ) ? (int) ( $rate_state['start'] ?? time() ) : time();
 		if ( $rate_count >= 10 ) {
 			return new \WP_Error(
-				'simple_press_mpc_rate_limited',
+				'mpc_clearvibe_wp_rate_limited',
 				__( 'Email rate limit reached (10 per hour). Try again later.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -752,11 +752,11 @@ class MPC_ClearVibe_WP_Tools {
 		$attachments = $input['attachments'] ?? '';
 
 		if ( ! is_email( $to ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_email', __( 'Invalid recipient email.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_email', __( 'Invalid recipient email.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( '' === $subject || '' === $message ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_input', __( 'Subject and message are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_input', __( 'Subject and message are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! empty( $headers ) ) {
@@ -829,7 +829,7 @@ class MPC_ClearVibe_WP_Tools {
 		$email = sanitize_email( $input['email'] ?? '' );
 
 		if ( ! is_email( $email ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_email', __( 'Invalid email address.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_email', __( 'Invalid email address.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$request_id = wp_create_user_request( $email, 'export_personal_data' );
@@ -857,7 +857,7 @@ class MPC_ClearVibe_WP_Tools {
 		$email = sanitize_email( $input['email'] ?? '' );
 
 		if ( ! is_email( $email ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_email', __( 'Invalid email address.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_email', __( 'Invalid email address.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$request_id = wp_create_user_request( $email, 'remove_personal_data' );

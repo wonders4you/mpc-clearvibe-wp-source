@@ -135,6 +135,9 @@ class MPC_ClearVibe_WP_Addon_Security {
 		if ( empty( $args['meta']['mcp']['type'] ) ) {
 			$args['meta']['mcp']['type'] = 'tool';
 		}
+		if ( ! isset( $args['meta']['mcp']['public'] ) ) {
+			$args['meta']['mcp']['public'] = true;
+		}
 		return $args;
 	}
 

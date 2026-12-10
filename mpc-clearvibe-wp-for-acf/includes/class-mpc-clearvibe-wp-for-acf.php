@@ -26,6 +26,13 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 	const MAX_BACKUPS   = 10;
 
 	/**
+	 * Add-on specific hooks: keep all categories off by default.
+	 */
+	protected static function register_hooks(): void {
+		add_filter( 'mpc_clearvibe_wp_default_disabled_categories', array( __CLASS__, 'disable_by_default' ) );
+	}
+
+	/**
 	 * Plugin text domain.
 	 */
 	protected static function text_domain(): string {
@@ -337,9 +344,110 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 
 	// ─── Values ────────────────────────────────────────────────
 
+	/**
+	 * Resolve an ACF field selector (name or "field_xxx" key) to its
+	 * storage name. ACF stores the value under the field NAME — the key
+	 * is only a reference — so the policy must check the resolved name,
+	 * not the client-supplied selector. Unregistered selectors store
+	 * literally under the given string.
+	 *
+	 * @param mixed $field Field selector from the request.
+	 * @return string|null
+	 */
+	private static function field_storage_name( $field ) {
+		$name = is_string( $field ) ? trim( $field ) : '';
+		if ( '' === $name ) {
+			return null;
+		}
+		if ( function_exists( 'acf_get_field' ) ) {
+			$def = acf_get_field( $field );
+			if ( is_array( $def ) && ! empty( $def['name'] ) ) {
+				$name = (string) $def['name'];
+			}
+		}
+		return $name;
+	}
+
+	/**
+	 * Apply the core meta policy to an ACF value operation on a meta
+	 * target (post, term, user). Without this a client could point
+	 * update_field() at keys like "<prefix>capabilities" and bypass the
+	 * option/meta protections entirely.
+	 *
+	 * @param mixed  $field     Field selector from the request.
+	 * @param string $meta_type 'post', 'term' or 'user'.
+	 * @param string $mode      'read' or 'write'.
+	 * @return array|null Error array to return, or null when allowed.
+	 */
+	private static function check_field_meta_policy( $field, string $meta_type, string $mode ) {
+		$storage = self::field_storage_name( $field );
+		if ( null === $storage ) {
+			return array( 'error' => 'Field name is required.' );
+		}
+
+		if ( 'user' === $meta_type ) {
+			if ( \MPC_ClearVibe_WP_Security::is_user_meta_write_denied( $storage ) ) {
+				return array( 'error' => 'This field name is not allowed.' );
+			}
+			if ( 'read' === $mode && \MPC_ClearVibe_WP_Security::is_user_meta_read_sensitive( $storage ) ) {
+				return array( 'error' => 'This field name is not allowed.' );
+			}
+			return null;
+		}
+
+		$check = \MPC_ClearVibe_WP_Security::assert_meta_key_allowed( $storage, $meta_type );
+		if ( is_wp_error( $check ) ) {
+			return array( 'error' => $check->get_error_message() );
+		}
+		return null;
+	}
+
+	/**
+	 * Validate an ACF options-page selector and apply the core option
+	 * policy to the option that would actually be written
+	 * ("{page}_{field_name}"). A selector that is not a registered
+	 * options page (e.g. "user_1", "term_5", "simple_press_mpc") would
+	 * otherwise route to arbitrary meta/options storage.
+	 *
+	 * @param mixed  $option_name Options-page selector from the request.
+	 * @param mixed  $field       Field selector from the request.
+	 * @param string $mode        'read' or 'write'.
+	 * @return array|null Error array to return, or null when allowed.
+	 */
+	private static function check_options_value_policy( $option_name, $field, string $mode ) {
+		$selector = is_string( $option_name ) ? trim( $option_name ) : '';
+		$storage  = self::field_storage_name( $field );
+		if ( '' === $selector || null === $storage ) {
+			return array( 'error' => 'Option name and field are required.' );
+		}
+
+		$allowed = array( 'option', 'options' );
+		if ( function_exists( 'acf_get_options_pages' ) ) {
+			foreach ( (array) acf_get_options_pages() as $slug => $page ) {
+				$allowed[] = is_string( $slug ) ? $slug : (string) ( $page['menu_slug'] ?? '' );
+			}
+		}
+		if ( ! in_array( $selector, $allowed, true ) ) {
+			return array( 'error' => 'Unknown ACF options page.' );
+		}
+
+		$prefix = in_array( $selector, array( 'option', 'options' ), true ) ? 'options' : $selector;
+		$stored = $prefix . '_' . $storage;
+		$ok     = 'read' === $mode
+			? \MPC_ClearVibe_WP_Security::is_option_safe( $stored )
+			: \MPC_ClearVibe_WP_Security::is_option_updatable( $stored );
+
+		if ( ! $ok ) {
+			return array( 'error' => 'This option is protected.' );
+		}
+		return null;
+	}
+
 	public static function get_post_value( array $input ): array {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
 		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'post', 'read' );
 		if ( is_array( $check ) ) { return $check; }
 		$value = get_field( $input['field'], (int) $input['post_id'] );
 		return array( 'field' => $input['field'], 'post_id' => (int) $input['post_id'], 'value' => $value );
@@ -349,6 +457,8 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
 		$check = self::check_post_access( (int) $input['post_id'] );
 		if ( is_array( $check ) ) { return $check; }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'post', 'write' );
+		if ( is_array( $check ) ) { return $check; }
 		$ok = update_field( $input['field'], $input['value'], (int) $input['post_id'] );
 		return array( 'field' => $input['field'], 'post_id' => (int) $input['post_id'], 'updated' => true );
 	}
@@ -356,6 +466,8 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 	public static function delete_post_value( array $input ): array {
 		if ( ! function_exists( 'delete_field' ) ) { return array( 'error' => 'delete_field() not available.' ); }
 		$check = self::check_post_access( (int) $input['post_id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'post', 'write' );
 		if ( is_array( $check ) ) { return $check; }
 		delete_field( $input['field'], (int) $input['post_id'] );
 		return array( 'field' => $input['field'], 'post_id' => (int) $input['post_id'], 'deleted' => true );
@@ -372,6 +484,8 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 	public static function get_user_value( array $input ): array {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
 		if ( ! get_userdata( (int) $input['user_id'] ) ) { return array( 'error' => 'User not found.' ); }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'user', 'read' );
+		if ( is_array( $check ) ) { return $check; }
 		$value = get_field( $input['field'], 'user_' . (int) $input['user_id'] );
 		return array( 'field' => $input['field'], 'user_id' => (int) $input['user_id'], 'value' => $value );
 	}
@@ -379,6 +493,8 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 	public static function update_user_value( array $input ): array {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
 		if ( ! get_userdata( (int) $input['user_id'] ) ) { return array( 'error' => 'User not found.' ); }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'user', 'write' );
+		if ( is_array( $check ) ) { return $check; }
 		update_field( $input['field'], $input['value'], 'user_' . (int) $input['user_id'] );
 		return array( 'field' => $input['field'], 'user_id' => (int) $input['user_id'], 'updated' => true );
 	}
@@ -386,6 +502,8 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 	public static function get_term_value( array $input ): array {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
 		if ( ! term_exists( (int) $input['term_id'] ) ) { return array( 'error' => 'Term not found.' ); }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'term', 'read' );
+		if ( is_array( $check ) ) { return $check; }
 		$selector = 'term_' . (int) $input['term_id'];
 		$value = get_field( $input['field'], $selector );
 		return array( 'field' => $input['field'], 'term_id' => (int) $input['term_id'], 'value' => $value );
@@ -394,6 +512,8 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 	public static function update_term_value( array $input ): array {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
 		if ( ! term_exists( (int) $input['term_id'] ) ) { return array( 'error' => 'Term not found.' ); }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'term', 'write' );
+		if ( is_array( $check ) ) { return $check; }
 		update_field( $input['field'], $input['value'], 'term_' . (int) $input['term_id'] );
 		return array( 'field' => $input['field'], 'term_id' => (int) $input['term_id'], 'updated' => true );
 	}
@@ -402,6 +522,8 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
 		$check = self::check_post_access( (int) $input['attachment_id'] );
 		if ( is_array( $check ) ) { return $check; }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'post', 'read' );
+		if ( is_array( $check ) ) { return $check; }
 		$value = get_field( $input['field'], (int) $input['attachment_id'] );
 		return array( 'field' => $input['field'], 'attachment_id' => (int) $input['attachment_id'], 'value' => $value );
 	}
@@ -409,6 +531,8 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 	public static function update_attachment_value( array $input ): array {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
 		$check = self::check_post_access( (int) $input['attachment_id'] );
+		if ( is_array( $check ) ) { return $check; }
+		$check = self::check_field_meta_policy( $input['field'] ?? '', 'post', 'write' );
 		if ( is_array( $check ) ) { return $check; }
 		update_field( $input['field'], $input['value'], (int) $input['attachment_id'] );
 		return array( 'field' => $input['field'], 'attachment_id' => (int) $input['attachment_id'], 'updated' => true );
@@ -463,18 +587,24 @@ class MPC_ClearVibe_WP_For_ACF extends MPC_ClearVibe_WP_Addon_Provider {
 
 	public static function get_options_value( array $input ): array {
 		if ( ! function_exists( 'get_field' ) ) { return array( 'error' => 'get_field() not available.' ); }
+		$check = self::check_options_value_policy( $input['option_name'] ?? '', $input['field'] ?? '', 'read' );
+		if ( is_array( $check ) ) { return $check; }
 		$value = get_field( $input['field'], $input['option_name'] );
 		return array( 'field' => $input['field'], 'option_name' => $input['option_name'], 'value' => $value );
 	}
 
 	public static function update_options_value( array $input ): array {
 		if ( ! function_exists( 'update_field' ) ) { return array( 'error' => 'update_field() not available.' ); }
+		$check = self::check_options_value_policy( $input['option_name'] ?? '', $input['field'] ?? '', 'write' );
+		if ( is_array( $check ) ) { return $check; }
 		update_field( $input['field'], $input['value'], $input['option_name'] );
 		return array( 'field' => $input['field'], 'option_name' => $input['option_name'], 'updated' => true );
 	}
 
 	public static function delete_options_value( array $input ): array {
 		if ( ! function_exists( 'delete_field' ) ) { return array( 'error' => 'delete_field() not available.' ); }
+		$check = self::check_options_value_policy( $input['option_name'] ?? '', $input['field'] ?? '', 'write' );
+		if ( is_array( $check ) ) { return $check; }
 		delete_field( $input['field'], $input['option_name'] );
 		return array( 'field' => $input['field'], 'option_name' => $input['option_name'], 'deleted' => true );
 	}

@@ -1,6 +1,6 @@
 # Elementor Abilities (50)
 
-The For-Elementor add-on adds 50 abilities across 6 categories. All abilities are prefixed with `mpc-clearvibe-wp/elem-`. Categories are **enabled by default**.
+The For-Elementor add-on adds 50 abilities across 6 categories. All abilities are prefixed with `mpc-clearvibe-wp/elem-`. All categories are **disabled by default** on new installs (sites that already saved category settings keep them).
 
 ## Categories
 

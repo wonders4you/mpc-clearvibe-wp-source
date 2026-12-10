@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.9.4 (Pre-release)
+
+- BREAKING: all WP_Error codes returned by abilities now use the `mpc_clearvibe_wp_*` prefix instead of legacy `simple_press_mpc_*` (177 distinct codes) — clients matching on error codes must update before upgrading. Internal option names and the audit table keep the old prefix on purpose (storage, not API)
+
+## 0.9.3 (Pre-release)
+
+- Fix (For-GeneratePress): `gp-create/update/upsert-block-element` content is now `format: raw` — `wp_kses_post()` no longer strips `<!-- wp: -->` block delimiters, so Gutenberg markup in Block Elements survives saving (core KSES on `content_save_pre` still applies for users without `unfiltered_html`)
+- Fix (For-GeneratePress): element writers `wp_slash()` post content before insert/update — JSON escapes in block attributes survive
+- Fix (snippets): WPCodeBox `snippets-update` fails closed with `invalid_snippet_type` when the stored row has an empty code type, instead of guessing `php` (which ran PHP tokenization on JS/CSS)
+- Fix: GeneratePress, ACF and Elementor ability categories are now disabled by default (opt-in in settings), matching documented behavior
+- Feature (For-Breakdance): native Breakdance elements hidden from the builder UI are no longer banned from MCP tools — agents can insert and edit them like any other element
+
+## 0.9.2 (Pre-release)
+
+- Fix: all abilities now set `meta.mcp.public=true` (and `meta.mcp.type`) so the MCP adapter exposes and executes them — adapter versions gating on `mcp.public` previously rejected every ability with "not exposed via MCP"
+
+## 0.9.1 (Pre-release)
+
+- Security release — findings S01–S06 from the 2026-09-17 audit fixed with regression coverage
+- `themes-install-zip` now respects the code-write gate
+- Option names normalized before policy checks — whitespace bypass closed; `{prefix}user_roles` blocked (incl. multisite)
+- `system-db-query`: SQL comments rejected (versioned `/*! ... */` execute in MySQL), file-access/locking constructs blocked, multisite table protection, caller `LIMIT` capped to `per_page`
+- Scoped bot passwords: no credential/email/role changes, no passwords on created accounts, minting restricted to own scope
+- For-ACF: value operations enforce central meta/option policy (storage-name resolution, builder-meta and user-meta deny lists, options-page selectors)
+- 631 integration tests passing
+
 ## 0.9.0 (Pre-release)
 
 - Security release — all seven findings from the live-fire penetration test fixed with regression coverage

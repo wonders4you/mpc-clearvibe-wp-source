@@ -1461,7 +1461,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$post = get_post( $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -1559,7 +1559,7 @@ class MPC_ClearVibe_WP_Content {
 		}
 
 		if ( 0 === $post_id ) {
-			return new \WP_Error( 'simple_press_mpc_create_failed', __( 'Failed to create item.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_create_failed', __( 'Failed to create item.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$target_status = $postarr['post_status'] ?? '';
@@ -1610,7 +1610,7 @@ class MPC_ClearVibe_WP_Content {
 		$id    = isset( $input['id'] ) ? (int) $input['id'] : 0;
 
 		if ( $id <= 0 || ! get_post( $id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$guard = MPC_ClearVibe_WP_Security::require_content_write_allowed( $id, $input );
@@ -1841,7 +1841,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$post = get_post( $id );
 		if ( $id <= 0 || ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_post_type_allowed( $post->post_type );
@@ -1851,7 +1851,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$result = wp_delete_post( $id, $force );
 		if ( false === $result || null === $result ) {
-			return new \WP_Error( 'simple_press_mpc_delete_failed', __( 'Failed to delete item.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_delete_failed', __( 'Failed to delete item.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -1900,7 +1900,7 @@ class MPC_ClearVibe_WP_Content {
 			return $term_id;
 		}
 		if ( 0 === $term_id ) {
-			return new \WP_Error( 'simple_press_mpc_create_failed', __( 'Failed to create category.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_create_failed', __( 'Failed to create category.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$term = get_term( $term_id, 'category' );
@@ -2058,12 +2058,12 @@ class MPC_ClearVibe_WP_Content {
 		$taxonomy = $input['taxonomy'] ?? 'category';
 
 		if ( $id <= 0 ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_input', __( 'Term ID is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_input', __( 'Term ID is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$term = get_term( $id, $taxonomy );
 		if ( is_wp_error( $term ) || ! $term ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Term not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Term not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -2442,7 +2442,7 @@ class MPC_ClearVibe_WP_Content {
 		$post_id = isset( $input['post_id'] ) ? (int) $input['post_id'] : 0;
 
 		if ( ! get_post( $post_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$revisions = wp_get_post_revisions( $post_id, array( 'posts_per_page' => 50 ) );
@@ -2476,7 +2476,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$revision = wp_get_post_revision( $id );
 		if ( ! $revision ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Revision not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Revision not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -2504,7 +2504,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$revision = wp_get_post_revision( $id );
 		if ( ! $revision ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Revision not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Revision not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		// Clear stale invalid template metadata before restoring.
@@ -2521,7 +2521,7 @@ class MPC_ClearVibe_WP_Content {
 			return $post_id;
 		}
 		if ( false === $post_id ) {
-			return new \WP_Error( 'simple_press_mpc_restore_failed', __( 'Failed to restore revision.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_restore_failed', __( 'Failed to restore revision.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -2552,7 +2552,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$post = get_post( $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		// Clear stale invalid template metadata before content writes.
@@ -2644,7 +2644,7 @@ class MPC_ClearVibe_WP_Content {
 		}
 
 		if ( array() === $post_type ) {
-			return new \WP_Error( 'simple_press_mpc_post_type_blocked', __( 'This post type cannot be managed through content abilities.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_post_type_blocked', __( 'This post type cannot be managed through content abilities.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$args = array(
@@ -2766,11 +2766,11 @@ class MPC_ClearVibe_WP_Content {
 
 		$post = get_post( $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( '' !== $post_type && $post->post_type !== $post_type ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_post_type', __( 'Post type mismatch.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_post_type', __( 'Post type mismatch.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_post_type_allowed( $post->post_type );
@@ -2812,7 +2812,7 @@ class MPC_ClearVibe_WP_Content {
 		$id    = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		$post  = get_post( $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Item not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_post_type_allowed( $post->post_type );
@@ -2838,7 +2838,7 @@ class MPC_ClearVibe_WP_Content {
 		$source = $input['source'] ?? '';
 
 		if ( ! $source ) {
-			return new \WP_Error( 'simple_press_mpc_missing_source', __( 'Media source is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_source', __( 'Media source is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! function_exists( 'download_url' ) ) {
@@ -2870,7 +2870,7 @@ class MPC_ClearVibe_WP_Content {
 				return $source;
 			}
 			if ( filesize( $source ) > MPC_ClearVibe_WP_Security::max_media_bytes() ) {
-				return new \WP_Error( 'simple_press_mpc_file_too_large', __( 'File exceeds the allowed upload size.', 'mpc-clearvibe-wp' ) );
+				return new \WP_Error( 'mpc_clearvibe_wp_file_too_large', __( 'File exceeds the allowed upload size.', 'mpc-clearvibe-wp' ) );
 			}
 		}
 
@@ -2903,7 +2903,7 @@ class MPC_ClearVibe_WP_Content {
 			if ( $downloaded ) {
 				wp_delete_file( $source );
 			}
-			return new \WP_Error( 'simple_press_mpc_invalid_file_type', __( 'File type is not allowed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_file_type', __( 'File type is not allowed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! empty( $filetype['proper_filename'] ) ) {
@@ -2974,7 +2974,7 @@ class MPC_ClearVibe_WP_Content {
 		$file_name = $input['file_name'] ?? '';
 
 		if ( ! $base64 || ! $file_name ) {
-			return new \WP_Error( 'simple_press_mpc_missing_base64', __( 'base64 and file_name are required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_base64', __( 'base64 and file_name are required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! function_exists( 'download_url' ) ) {
@@ -2989,26 +2989,26 @@ class MPC_ClearVibe_WP_Content {
 
 		$decoded = base64_decode( $base64, true );
 		if ( false === $decoded ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_base64', __( 'Invalid base64 data.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_base64', __( 'Invalid base64 data.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( strlen( $decoded ) > MPC_ClearVibe_WP_Security::max_media_bytes() ) {
-			return new \WP_Error( 'simple_press_mpc_file_too_large', __( 'File exceeds the allowed upload size.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_file_too_large', __( 'File exceeds the allowed upload size.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$safe_name = sanitize_file_name( $file_name );
 		if ( $safe_name !== $file_name ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_file_name', __( 'File name contains invalid characters.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_file_name', __( 'File name contains invalid characters.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$filetype = wp_check_filetype( $safe_name, null );
 		if ( empty( $filetype['type'] ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_file_type', __( 'File extension is not allowed.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_file_type', __( 'File extension is not allowed.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$temp_file = trailingslashit( get_temp_dir() ) . $safe_name;
 		if ( false === file_put_contents( $temp_file, $decoded ) ) {
-			return new \WP_Error( 'simple_press_mpc_write_failed', __( 'Could not write temporary media file.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_write_failed', __( 'Could not write temporary media file.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$finfo_mime = '';
@@ -3020,7 +3020,7 @@ class MPC_ClearVibe_WP_Content {
 
 		if ( '' !== $finfo_mime && $finfo_mime !== $filetype['type'] ) {
 			wp_delete_file( $temp_file );
-			return new \WP_Error( 'simple_press_mpc_mime_mismatch', __( 'File contents do not match the declared file extension.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_mime_mismatch', __( 'File contents do not match the declared file extension.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$file_array = array(
@@ -3067,7 +3067,7 @@ class MPC_ClearVibe_WP_Content {
 		$attachment_id = $input['attachment_id'] ?? null;
 
 		if ( $post_id <= 0 || ! get_post( $post_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( null === $attachment_id ) {
@@ -3083,7 +3083,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$attachment_id = (int) $attachment_id;
 		if ( ! get_post( $attachment_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Attachment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		// Idempotent: if the requested image is already assigned, skip the write.
@@ -3100,7 +3100,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$result = set_post_thumbnail( $post_id, $attachment_id );
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_featured_failed', __( 'Could not set featured image.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_featured_failed', __( 'Could not set featured image.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -3126,16 +3126,16 @@ class MPC_ClearVibe_WP_Content {
 		$append   = ! empty( $input['append'] );
 
 		if ( $post_id <= 0 || ! get_post( $post_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! taxonomy_exists( $taxonomy ) ) {
-			return new \WP_Error( 'simple_press_mpc_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$term_ids = self::resolve_term_values( (array) $terms, $taxonomy );
 		if ( empty( $term_ids ) ) {
-			return new \WP_Error( 'simple_press_mpc_no_terms', __( 'No valid terms found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_terms', __( 'No valid terms found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = wp_set_object_terms( $post_id, array_map( 'intval', $term_ids ), $taxonomy, $append );
@@ -3165,16 +3165,16 @@ class MPC_ClearVibe_WP_Content {
 		$terms    = $input['terms'] ?? array();
 
 		if ( $post_id <= 0 || ! get_post( $post_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! taxonomy_exists( $taxonomy ) ) {
-			return new \WP_Error( 'simple_press_mpc_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_taxonomy_not_found', __( 'Taxonomy not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$term_ids = self::resolve_term_values( (array) $terms, $taxonomy );
 		if ( empty( $term_ids ) ) {
-			return new \WP_Error( 'simple_press_mpc_no_terms', __( 'No valid terms found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_no_terms', __( 'No valid terms found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = wp_remove_object_terms( $post_id, array_map( 'intval', $term_ids ), $taxonomy );
@@ -3204,7 +3204,7 @@ class MPC_ClearVibe_WP_Content {
 		$reassign = isset( $input['reassign'] ) && null !== $input['reassign'] ? (int) $input['reassign'] : null;
 
 		if ( $id <= 0 || ! taxonomy_exists( $taxonomy ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Term or taxonomy not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Term or taxonomy not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$args = array();
@@ -3217,7 +3217,7 @@ class MPC_ClearVibe_WP_Content {
 			return $result;
 		}
 		if ( false === $result || 0 === $result ) {
-			return new \WP_Error( 'simple_press_mpc_delete_failed', __( 'Could not delete term.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_delete_failed', __( 'Could not delete term.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -3271,7 +3271,7 @@ class MPC_ClearVibe_WP_Content {
 
 		$post = get_post( $id, 'ARRAY_A' );
 		if ( ! $post ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed = MPC_ClearVibe_WP_Security::assert_post_type_allowed( (string) ( $post['post_type'] ?? '' ) );
@@ -3339,12 +3339,12 @@ class MPC_ClearVibe_WP_Content {
 		$status = $input['status'] ?? '';
 
 		if ( ! $status ) {
-			return new \WP_Error( 'simple_press_mpc_missing_status', __( 'Status is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_status', __( 'Status is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$allowed_statuses = get_post_stati();
 		if ( ! isset( $allowed_statuses[ $status ] ) ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_status', __( 'Invalid post status.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_status', __( 'Invalid post status.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$processed = 0;

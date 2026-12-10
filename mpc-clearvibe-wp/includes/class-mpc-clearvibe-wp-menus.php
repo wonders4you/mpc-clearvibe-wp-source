@@ -468,7 +468,7 @@ class MPC_ClearVibe_WP_Menus {
 		$menu_id = isset( $input['menu_id'] ) ? (int) $input['menu_id'] : 0;
 
 		if ( ! get_term( $menu_id, 'nav_menu' ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$raw_items = wp_get_nav_menu_items( $menu_id );
@@ -515,7 +515,7 @@ class MPC_ClearVibe_WP_Menus {
 		$name  = sanitize_text_field( $input['name'] ?? '' );
 
 		if ( '' === $name ) {
-			return new \WP_Error( 'simple_press_mpc_missing_name', __( 'Menu name is required.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_missing_name', __( 'Menu name is required.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$menu_id = wp_create_nav_menu( $name );
@@ -544,7 +544,7 @@ class MPC_ClearVibe_WP_Menus {
 
 		$menu = get_term( $menu_id, 'nav_menu' );
 		if ( ! $menu || is_wp_error( $menu ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = wp_delete_nav_menu( $menu_id );
@@ -552,7 +552,7 @@ class MPC_ClearVibe_WP_Menus {
 			return $result;
 		}
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_delete_failed', __( 'Could not delete menu.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_delete_failed', __( 'Could not delete menu.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -596,7 +596,7 @@ class MPC_ClearVibe_WP_Menus {
 		$menu_id = isset( $input['menu_id'] ) ? (int) $input['menu_id'] : 0;
 
 		if ( ! get_term( $menu_id, 'nav_menu' ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$item_ids = wp_update_nav_menu_item( $menu_id, 0, self::build_menu_item_args( $input ) );
@@ -627,11 +627,11 @@ class MPC_ClearVibe_WP_Menus {
 		$menu_item_id = isset( $input['menu_item_id'] ) ? (int) $input['menu_item_id'] : 0;
 
 		if ( ! get_term( $menu_id, 'nav_menu' ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! get_post( $menu_item_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Menu item not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Menu item not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$args = self::build_menu_item_args( $input );
@@ -681,11 +681,11 @@ class MPC_ClearVibe_WP_Menus {
 		$menu_item_id = isset( $input['menu_item_id'] ) ? (int) $input['menu_item_id'] : 0;
 
 		if ( ! get_term( $menu_id, 'nav_menu' ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Menu not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		if ( ! get_post( $menu_item_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Menu item not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Menu item not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		wp_delete_post( $menu_item_id, true );

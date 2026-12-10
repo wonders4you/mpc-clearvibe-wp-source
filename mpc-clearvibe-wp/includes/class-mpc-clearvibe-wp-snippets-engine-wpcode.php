@@ -101,7 +101,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
 			return new \WP_Error(
-				'simple_press_mpc_missing_id',
+				'mpc_clearvibe_wp_missing_id',
 				__( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -109,7 +109,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$post = get_post( $id );
 		if ( ! $post || 'wpcode' !== $post->post_type ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				sprintf(
 					/* translators: %d: snippet ID */
 					__( 'No WPCode snippet with id %d.', 'mpc-clearvibe-wp' ),
@@ -191,7 +191,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$id      = (int) $snippet->save();
 		if ( $id <= 0 ) {
 			return new \WP_Error(
-				'simple_press_mpc_wpcode_save_failed',
+				'mpc_clearvibe_wp_wpcode_save_failed',
 				__( 'WPCode did not save the snippet.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -224,7 +224,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
 			return new \WP_Error(
-				'simple_press_mpc_missing_id',
+				'mpc_clearvibe_wp_missing_id',
 				__( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -232,7 +232,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$existing = get_post( $id );
 		if ( ! $existing || 'wpcode' !== $existing->post_type ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				sprintf(
 					/* translators: %d: snippet ID */
 					__( 'No WPCode snippet with id %d.', 'mpc-clearvibe-wp' ),
@@ -260,7 +260,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$saved_id = (int) $snippet->save();
 		if ( $saved_id <= 0 ) {
 			return new \WP_Error(
-				'simple_press_mpc_wpcode_save_failed',
+				'mpc_clearvibe_wp_wpcode_save_failed',
 				__( 'WPCode did not save the snippet.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -302,7 +302,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 
 		if ( $id <= 0 ) {
 			return new \WP_Error(
-				'simple_press_mpc_missing_id',
+				'mpc_clearvibe_wp_missing_id',
 				__( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -310,7 +310,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$post = get_post( $id );
 		if ( ! $post || 'wpcode' !== $post->post_type ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				sprintf(
 					/* translators: %d: snippet ID */
 					__( 'No WPCode snippet with id %d.', 'mpc-clearvibe-wp' ),
@@ -322,7 +322,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$deleted = wp_delete_post( $id, $force );
 		if ( ! $deleted ) {
 			return new \WP_Error(
-				'simple_press_mpc_delete_failed',
+				'mpc_clearvibe_wp_delete_failed',
 				__( 'Failed to delete the snippet.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -348,7 +348,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
 			return new \WP_Error(
-				'simple_press_mpc_missing_id',
+				'mpc_clearvibe_wp_missing_id',
 				__( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -356,7 +356,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$post = get_post( $id );
 		if ( ! $post || 'wpcode' !== $post->post_type ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				sprintf(
 					/* translators: %d: snippet ID */
 					__( 'No WPCode snippet with id %d.', 'mpc-clearvibe-wp' ),
@@ -391,7 +391,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$id = isset( $input['id'] ) ? (int) $input['id'] : 0;
 		if ( $id <= 0 ) {
 			return new \WP_Error(
-				'simple_press_mpc_missing_id',
+				'mpc_clearvibe_wp_missing_id',
 				__( 'A valid snippet ID is required.', 'mpc-clearvibe-wp' )
 			);
 		}
@@ -399,7 +399,7 @@ class MPC_ClearVibe_WP_Snippets_Engine_WPCode extends MPC_ClearVibe_WP_Snippets 
 		$post = get_post( $id );
 		if ( ! $post || 'wpcode' !== $post->post_type ) {
 			return new \WP_Error(
-				'simple_press_mpc_not_found',
+				'mpc_clearvibe_wp_not_found',
 				sprintf(
 					/* translators: %d: snippet ID */
 					__( 'No WPCode snippet with id %d.', 'mpc-clearvibe-wp' ),

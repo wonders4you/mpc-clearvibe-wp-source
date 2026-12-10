@@ -564,7 +564,7 @@ class MPC_ClearVibe_WP_Comments {
 
 		$comment = get_comment( $id );
 		if ( ! $comment ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Comment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Comment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array_merge(
@@ -585,7 +585,7 @@ class MPC_ClearVibe_WP_Comments {
 		$post_id = isset( $input['post_id'] ) ? (int) $input['post_id'] : 0;
 
 		if ( ! get_post( $post_id ) ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Post not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$commentdata = self::commentdata_from_input( $input, $post_id, isset( $input['parent_id'] ) ? (int) $input['parent_id'] : 0 );
@@ -595,7 +595,7 @@ class MPC_ClearVibe_WP_Comments {
 			return $comment_id;
 		}
 		if ( ! $comment_id ) {
-			return new \WP_Error( 'simple_press_mpc_create_failed', __( 'Failed to create comment.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_create_failed', __( 'Failed to create comment.', 'mpc-clearvibe-wp' ) );
 		}
 
 		self::maybe_set_comment_status( (int) $comment_id, $input['status'] ?? '' );
@@ -620,7 +620,7 @@ class MPC_ClearVibe_WP_Comments {
 
 		$parent = get_comment( $parent_id );
 		if ( ! $parent ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Parent comment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Parent comment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$commentdata = self::commentdata_from_input( $input, (int) $parent->comment_post_ID, $parent_id );
@@ -630,7 +630,7 @@ class MPC_ClearVibe_WP_Comments {
 			return $comment_id;
 		}
 		if ( ! $comment_id ) {
-			return new \WP_Error( 'simple_press_mpc_create_failed', __( 'Failed to create reply.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_create_failed', __( 'Failed to create reply.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$comment = get_comment( $comment_id );
@@ -653,12 +653,12 @@ class MPC_ClearVibe_WP_Comments {
 
 		$comment = get_comment( $id );
 		if ( ! $comment ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Comment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Comment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$result = wp_delete_comment( $id, true );
 		if ( false === $result ) {
-			return new \WP_Error( 'simple_press_mpc_delete_failed', __( 'Failed to delete comment.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_delete_failed', __( 'Failed to delete comment.', 'mpc-clearvibe-wp' ) );
 		}
 
 		return array(
@@ -682,12 +682,12 @@ class MPC_ClearVibe_WP_Comments {
 
 		$comment = get_comment( $id );
 		if ( ! $comment ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Comment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Comment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$safe_url = esc_url_raw( $url, array( 'http', 'https' ) );
 		if ( '' !== $url && '' === $safe_url ) {
-			return new \WP_Error( 'simple_press_mpc_invalid_url', __( 'The author URL is not valid.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_invalid_url', __( 'The author URL is not valid.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$updated = wp_update_comment(
@@ -701,7 +701,7 @@ class MPC_ClearVibe_WP_Comments {
 			return $updated;
 		}
 		if ( 0 === $updated ) {
-			return new \WP_Error( 'simple_press_mpc_update_failed', __( 'Failed to update comment URL.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_update_failed', __( 'Failed to update comment URL.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$comment = get_comment( $id );
@@ -725,7 +725,7 @@ class MPC_ClearVibe_WP_Comments {
 
 		$comment = get_comment( $id );
 		if ( ! $comment ) {
-			return new \WP_Error( 'simple_press_mpc_not_found', __( 'Comment not found.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_not_found', __( 'Comment not found.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$approved = 'approved' === $status ? 1 : ( 'hold' === $status ? 0 : $status );
@@ -735,7 +735,7 @@ class MPC_ClearVibe_WP_Comments {
 			return $updated;
 		}
 		if ( false === $updated ) {
-			return new \WP_Error( 'simple_press_mpc_update_failed', __( 'Failed to update comment status.', 'mpc-clearvibe-wp' ) );
+			return new \WP_Error( 'mpc_clearvibe_wp_update_failed', __( 'Failed to update comment status.', 'mpc-clearvibe-wp' ) );
 		}
 
 		$comment = get_comment( $id );

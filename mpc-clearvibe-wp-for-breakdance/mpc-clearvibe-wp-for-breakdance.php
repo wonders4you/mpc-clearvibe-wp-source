@@ -3,7 +3,7 @@
  * Plugin Name: MPC-ClearVibe-WP For-Breakdance
  * Plugin URI:  https://wonders4you.com/
  * Description: Exposes Breakdance page builder functionality (builder content/tree, templates, global settings, classes, presets, variables, forms, CSS cache) as MCP abilities for MPC-ClearVibe-WP.
- * Version:     1.0.1
+ * Version:     1.0.2
  * Author:      Tomasz Urban
  * Author URI:  https://wonders4you.com/
  * License:     GPL v2 or later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'MPC_CLEARVIBE_WP_FOR_BD_VERSION' ) ) {
-	define( 'MPC_CLEARVIBE_WP_FOR_BD_VERSION', '1.0.1' );
+	define( 'MPC_CLEARVIBE_WP_FOR_BD_VERSION', '1.0.2' );
 }
 
 /**
@@ -69,3 +69,23 @@ function mpc_clearvibe_wp_for_breakdance_load(): void {
 	MPC_ClearVibe_WP_For_Breakdance::init();
 }
 add_action( 'plugins_loaded', 'mpc_clearvibe_wp_for_breakdance_load', 100 );
+
+/**
+ * Un-ban native elements hidden from the MCP surface by Breakdance.
+ *
+ * Breakdance hardcodes BREAKDANCE_MCP_HIDDEN_ELEMENTS in
+ * plugin/mcp/schemas/elements.php so AI tools prefer Fundamentals over
+ * classic elements. That contradicts the project convention of building
+ * with native elements (client edits them in the builder UI).
+ * The `breakdance_builder_elements` filter runs after the ban list, so
+ * we append the slugs back. Deprecated V1 (Image V1, FSvgIcon) and
+ * raw-code elements stay banned on purpose.
+ */
+add_filter( 'breakdance_builder_elements', function ( array $elements ): array {
+	return array_values( array_unique( array_merge( $elements, array(
+		'EssentialElements\\Image2',
+		'EssentialElements\\Text',
+		'EssentialElements\\TextLink',
+		'EssentialElements\\RichText',
+	) ) ) );
+} );
